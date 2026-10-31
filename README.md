@@ -207,7 +207,7 @@ tests.formats.integration — 79.55 is under the minimum of 86.
 
 grants.coverage, grants.keys_online — measured at 4284ac78, not at this one. Run `make ci` to take it again.
 
-formats.integration — last run at 4284ac78, not at HEAD (ddf03458). Run `make test-slow`.
+formats.integration — last run at 4284ac78, not at HEAD (82636ca4). Run `make test-slow`.
 
 *pass* — measured, current, and at or above the minimum this repository asks for.
 
