@@ -26,7 +26,7 @@ Every minimum this repository declares, what it is a minimum *of*, and whether i
 
 | Metric | Minimum | Measured | Cost | What it measures |
 | --- | ---: | ---: | --- | --- |
-| `tests.formats.integration` | 86.0 % | 83.3 % | fast | Documents whose whole-document test exists at all. |
+| `tests.formats.integration` | 86.0 % | 79.5 % | fast | Documents whose whole-document test exists at all. |
 | `tests.formats.single_page` | 100.0 % | 100.0 % | fast | Documents carrying at least one page with the whole fixture triple. |
 | `docs.python` | 18.0 % | 45.9 % | fast | Public Python objects carrying a docstring. |
 | `lint.python` | 9.600 | 9.940 | fast | Ruff violations scored out of ten. |

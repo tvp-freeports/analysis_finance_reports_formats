@@ -1,0 +1,86 @@
+[
+  {
+    "__pydantic__": {
+      "class": "freeports.output:InvestmentsManager",
+      "data": {
+        "managed_funds": {
+          "__set__": [
+            "FIDELITY FOCUS EQUITY FAM FUND",
+            "Fidelity Euro Bond FAM Fund",
+            "Fidelity Euro Short Term Bond FAM Fund",
+            "Fidelity Global Dividend FAM Fund"
+          ]
+        },
+        "name": "FIL Pensions Management"
+      }
+    }
+  },
+  {
+    "__pydantic__": {
+      "class": "freeports.output:InvestmentsManager",
+      "data": {
+        "managed_funds": {
+          "__set__": [
+            "US EQUITY VALUE FAM FUND"
+          ]
+        },
+        "name": "Invesco Advisers, Inc."
+      }
+    }
+  },
+  {
+    "__pydantic__": {
+      "class": "freeports.output:InvestmentsManager",
+      "data": {
+        "managed_funds": {
+          "__set__": [
+            "AMUNDI STRATEGIC BOND FAM FUND",
+            "Amundi Emerging Markets Bond FAM Fund",
+            "Amundi European Equity Value FAM Fund"
+          ]
+        },
+        "name": "Amundi Ireland Limited"
+      }
+    }
+  },
+  {
+    "__pydantic__": {
+      "class": "freeports.output:Fund",
+      "data": {
+        "name": "AMUNDI EMERGING MARKETS BOND FAM FUND"
+      }
+    }
+  },
+  {
+    "__pydantic__": {
+      "class": "freeports.output:Fund",
+      "data": {
+        "name": "AMUNDI EUROPEAN EQUITY VALUE FAM FUND"
+      }
+    }
+  },
+  {
+    "__pydantic__": {
+      "class": "freeports.output:Fund",
+      "data": {
+        "name": "FIDELITY EURO BOND FAM FUND"
+      }
+    }
+  },
+  {
+    "__pydantic__": {
+      "class": "freeports.output:Fund",
+      "data": {
+        "name": "FIDELITY EURO SHORT TERM BOND FAM FUND"
+      }
+    }
+  },
+  {
+    "__pydantic__": {
+      "class": "freeports.output:Fund",
+      "data": {
+        "name": "FIDELITY GLOBAL DIVIDEND FAM FUND"
+      }
+    }
+  }
+]

@@ -35,6 +35,8 @@ The detail each measurement already carries, worst first: the files that pull a 
 | `tests.formats.integration` | `EURIZON-EN23/2` | no |
 | `tests.formats.integration` | `EURIZON-EN23/3` | no |
 | `tests.formats.integration` | `EURIZON-IT24/5` | no |
+| `tests.formats.integration` | `FINECO-EN23@IR/2` | no |
+| `tests.formats.integration` | `FINECO-EN23@IR/3` | no |
 | `tests.formats.single_page` | `ANIMA_SGR-IT24/2` | 1 page: 35 |
 | `tests.formats.single_page` | `ANIMA_SGR-IT24/3` | 1 page: 13 |
 | `tests.formats.single_page` | `ANIMA_SGR-IT24/6` | 1 page: 319 |
@@ -45,11 +47,11 @@ The detail each measurement already carries, worst first: the files that pull a 
 | `tests.formats.single_page` | `EURIZON-IT24/3` | 1 page: 14 |
 | `tests.formats.single_page` | `EURIZON-IT24/4` | 1 page: 14 |
 | `tests.formats.single_page` | `EURIZON-IT24/5` | 1 page: 3 |
+| `tests.formats.single_page` | `FINECO-EN23@IR/2` | 1 page: 3 |
+| `tests.formats.single_page` | `FINECO-EN23@IR/3` | 1 page: 136 |
 | `tests.formats.single_page` | `ANIMA_SGR-IT24/5` | 2 pages: 13, 14 |
 | `tests.formats.single_page` | `ANIMA_SGR-IT24/9` | 2 pages: 3, 27 |
 | `tests.formats.single_page` | `ANIMA_SICAV-EN24` | 2 pages: 5, 23 |
-| `tests.formats.single_page` | `EURIZON-EN23/2` | 2 pages: 1016, 1017 |
-| `tests.formats.single_page` | `EURIZON-IT24/2` | 2 pages: 7, 30 |
 | `docs.python` | `algorithms.unstructured.eurizon_en23` | 0.0 % |
 | `docs.python` | `algorithms.unstructured.eurizon_en23.esg_indicators` | 0.0 % |
 | `docs.python` | `algorithms.unstructured.eurizon_en23.investment_managers` | 0.0 % |
@@ -71,6 +73,6 @@ The detail each measurement already carries, worst first: the files that pull a 
 | `lint.python` | `F811` | 1 |
 | `grants.coverage` | `basic check` | 0.6 % |
 
-Only the worst 15 lines of each metric are shown: tests.formats.single_page (27 more), docs.python (21 more). `freeports-dev ci-report --format json` carries every one of them.
+Only the worst 15 lines of each metric are shown: tests.formats.single_page (29 more), docs.python (21 more). `freeports-dev ci-report --format json` carries every one of them.
 
 <!-- freeports-dev:end -->

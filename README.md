@@ -196,18 +196,18 @@ the code somebody fixes.
 
 | Metric | Measured | Minimum | Verdict |
 | --- | ---: | ---: | --- |
-| `tests.formats.integration` | 83.3 % | 86.0 % | below |
+| `tests.formats.integration` | 79.5 % | 86.0 % | below |
 | `tests.formats.single_page` | 100.0 % | 100.0 % | pass |
 | `docs.python` | 45.9 % | 18.0 % | pass |
 | `lint.python` | 9.940 | 9.600 | pass |
 | `grants.coverage` | 57.9 % | 100.0 % | stale |
 | `grants.keys_online` | 100.0 % | 100.0 % | stale |
 
-tests.formats.integration — 83.33 is under the minimum of 86.
+tests.formats.integration — 79.55 is under the minimum of 86.
 
 grants.coverage, grants.keys_online — measured at 4284ac78, not at this one. Run `make ci` to take it again.
 
-formats.integration — last run at 4284ac78, not at HEAD (eb12c112). Run `make test-slow`.
+formats.integration — last run at 4284ac78, not at HEAD (ddf03458). Run `make test-slow`.
 
 *pass* — measured, current, and at or above the minimum this repository asks for.
 

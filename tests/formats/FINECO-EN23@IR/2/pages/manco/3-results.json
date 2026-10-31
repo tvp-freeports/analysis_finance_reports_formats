@@ -1,0 +1,30 @@
+[
+  {
+    "__pydantic__": {
+      "class": "freeports.output:ManagementCompany",
+      "data": {
+        "managed_funds": {
+          "__set__": [
+            "FINECO AM ACTIVE PORTFOLIOS 20% EQUITY UCITS ETF",
+            "FINECO AM ACTIVE PORTFOLIOS 60% EQUITY UCITS ETF"
+          ]
+        },
+        "name": "Fineco Asset Management Designated Activity Company"
+      }
+    }
+  },
+  {
+    "__pydantic__": {
+      "class": "freeports.output:InvestmentsManager",
+      "data": {
+        "managed_funds": {
+          "__set__": [
+            "FINECO AM ACTIVE PORTFOLIOS 20% EQUITY UCITS ETF",
+            "FINECO AM ACTIVE PORTFOLIOS 60% EQUITY UCITS ETF"
+          ]
+        },
+        "name": "Fineco Asset Management Designated Activity Company"
+      }
+    }
+  }
+]

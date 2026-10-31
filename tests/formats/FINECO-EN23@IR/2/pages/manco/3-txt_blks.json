@@ -1,0 +1,40 @@
+[
+  {
+    "__text_block__": true,
+    "type_block": "MANAGEMENT_COMPANY",
+    "metadata": {
+      "managed_funds": {
+        "__set__": [
+          "FINECO AM ACTIVE PORTFOLIOS 20% EQUITY UCITS ETF",
+          "FINECO AM ACTIVE PORTFOLIOS 60% EQUITY UCITS ETF"
+        ]
+      }
+    },
+    "content": "Fineco Asset Management Designated Activity Company",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "MANAGEMENT_COMPANY",
+      "metadata": {},
+      "content": "Fineco Asset Management Designated Activity Company"
+    }
+  },
+  {
+    "__text_block__": true,
+    "type_block": "INVESTMENTS_MANAGER",
+    "metadata": {
+      "managed_funds": {
+        "__set__": [
+          "FINECO AM ACTIVE PORTFOLIOS 20% EQUITY UCITS ETF",
+          "FINECO AM ACTIVE PORTFOLIOS 60% EQUITY UCITS ETF"
+        ]
+      }
+    },
+    "content": "Fineco Asset Management Designated Activity Company",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "MANAGEMENT_COMPANY",
+      "metadata": {},
+      "content": "Fineco Asset Management Designated Activity Company"
+    }
+  }
+]

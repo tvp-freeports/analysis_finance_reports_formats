@@ -1,10 +1,10 @@
 schema: v0.0.0
 info:
   description: "Italy - 5 top groups"
-  version: v1.0.0
+  version: v2.0.0
   requires_api: "1.0"
-  validation_sha256: 8675962e07304bfc94b842274b0c44010baff892381c195f5b3f7dffa7024c22
+  validation_sha256: e7a828c21a1c27c3d87867d1e214ddbd351c5d5695809adf67bec5224b181204
 sha256:
-  content: f31070c31f04b9118a825543369fc4bd2b49ad5c9908435677daf79342683e16
+  content: aeceec5e50cb618dbf3a986240323640b15ca160ff106caa6c986afd59b6d060
   metadata: f06c72156b7532fe5e597b88ff031eff5c7c4329fc514dd3b553aedee8a5665f
-  tests: fb4b908b577d60673d3ee98778aab062346a55c80618a677ba49a4cc36497a8f
+  tests: 79febafcf8f16be1c0d5a27201e53603af9f94e8b7cf9d890969c307e96ceb43

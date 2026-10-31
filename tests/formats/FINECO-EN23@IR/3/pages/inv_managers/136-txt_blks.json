@@ -1,0 +1,130 @@
+[
+  {
+    "__text_block__": true,
+    "type_block": "INVESTMENTS_MANAGER",
+    "metadata": {
+      "managed_funds": {
+        "__set__": [
+          "FIDELITY FOCUS EQUITY FAM FUND",
+          "Fidelity Euro Bond FAM Fund",
+          "Fidelity Euro Short Term Bond FAM Fund",
+          "Fidelity Global Dividend FAM Fund"
+        ]
+      }
+    },
+    "content": "FIL Pensions Management",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "INV_MAN",
+      "metadata": {
+        "table-col": 2,
+        "table-row": 0
+      },
+      "content": "FIL Pensions Management"
+    }
+  },
+  {
+    "__text_block__": true,
+    "type_block": "INVESTMENTS_MANAGER",
+    "metadata": {
+      "managed_funds": {
+        "__set__": [
+          "US EQUITY VALUE FAM FUND"
+        ]
+      }
+    },
+    "content": "Invesco Advisers, Inc.",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "INV_MAN",
+      "metadata": {
+        "table-col": 2,
+        "table-row": 4
+      },
+      "content": "Invesco Advisers, Inc."
+    }
+  },
+  {
+    "__text_block__": true,
+    "type_block": "INVESTMENTS_MANAGER",
+    "metadata": {
+      "managed_funds": {
+        "__set__": [
+          "AMUNDI STRATEGIC BOND FAM FUND",
+          "Amundi Emerging Markets Bond FAM Fund",
+          "Amundi European Equity Value FAM Fund"
+        ]
+      }
+    },
+    "content": "Amundi Ireland Limited",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "INV_MAN",
+      "metadata": {
+        "table-col": 2,
+        "table-row": 6
+      },
+      "content": "Amundi Ireland Limited"
+    }
+  },
+  {
+    "__text_block__": true,
+    "type_block": "FUND",
+    "metadata": {},
+    "content": "Amundi Emerging Markets Bond FAM Fund",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "INV_MAN",
+      "metadata": {},
+      "content": "Amundi Emerging Markets Bond FAM Fund"
+    }
+  },
+  {
+    "__text_block__": true,
+    "type_block": "FUND",
+    "metadata": {},
+    "content": "Amundi European Equity Value FAM Fund",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "INV_MAN",
+      "metadata": {},
+      "content": "Amundi European Equity Value FAM Fund"
+    }
+  },
+  {
+    "__text_block__": true,
+    "type_block": "FUND",
+    "metadata": {},
+    "content": "Fidelity Euro Bond FAM Fund",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "INV_MAN",
+      "metadata": {},
+      "content": "Fidelity Euro Bond FAM Fund"
+    }
+  },
+  {
+    "__text_block__": true,
+    "type_block": "FUND",
+    "metadata": {},
+    "content": "Fidelity Euro Short Term Bond FAM Fund",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "INV_MAN",
+      "metadata": {},
+      "content": "Fidelity Euro Short Term Bond FAM Fund"
+    }
+  },
+  {
+    "__text_block__": true,
+    "type_block": "FUND",
+    "metadata": {},
+    "content": "Fidelity Global Dividend FAM Fund",
+    "pdf_block": {
+      "__pdf_block__": true,
+      "type_block": "INV_MAN",
+      "metadata": {},
+      "content": "Fidelity Global Dividend FAM Fund"
+    }
+  }
+]
