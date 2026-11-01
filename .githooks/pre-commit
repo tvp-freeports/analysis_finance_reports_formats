@@ -37,7 +37,7 @@
 #
 # **What refuses, and on which branch.** `ci.yaml` at the root puts every branch in one of three
 # classes. On `prod` a missed threshold, a failing suite, a figure nobody could measure, or a
-# `validation_sha256` that moved without `info.version` moving refuses the commit. On `dev` all of
+# fingerprint that moved with nobody to choose a version refuses the commit. On `dev` all of
 # that is measured and reported and nothing is refused — the Makefile's gates run the suites and the
 # grant checks in a mode that records rather than raises, precisely so that this decision is
 # `ci-check`'s alone. On `off` this hook returns immediately. `freeports-dev branch-class` prints the
@@ -60,9 +60,9 @@ fi
 #
 # Everything below acts on *this* working tree, and git already knows which one it is. `make` is run
 # with `-C` for the same reason the Makefile passes `--repo` to every command it calls: a
-# `formats_repo:` line in whatever configuration file is found from here, or a relative
-# `FREEPORTS_FORMATS_REPO_PATH` carried in from another directory, both name a different repository
-# than the one being committed. A hook has no business asking where it is.
+# `formats_repo:` or `validate.repo:` line in whatever configuration file is found from here, or a
+# relative variable carried in from another directory, can name a different repository than the one
+# being committed. A hook has no business asking where it is.
 repo_root=$(git rev-parse --show-toplevel) || exit 1
 
 # An `off` branch — `experimental`, `wip/*`, `spike/*` — and this hook has nothing to say.
@@ -72,7 +72,7 @@ repo_root=$(git rev-parse --show-toplevel) || exit 1
 # is `dev`, never `off`: the quiet answer is never the default one.
 branch_class=dev
 if command -v freeports-dev >/dev/null 2>&1; then
-    branch_class=$(freeports-dev branch-class --repo "$repo_root" --format json 2>/dev/null \
+    branch_class=$(freeports-dev branch-class --repo "$repo_root" --output-format json 2>/dev/null \
         | sed -n 's/.*"class": *"\([a-z]*\)".*/\1/p')
     branch_class=${branch_class:-dev}
     if [ "$branch_class" = "off" ]; then

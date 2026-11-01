@@ -45,7 +45,7 @@
 #
 # The renderings of the report have **no** target of their own — `make ci-report` writes all of
 # them at once. Asking for one shape is a question rather than a change, and questions are
-# `freeports-dev ci-report --format badges --out …`, which works against any repository.
+# `freeports-dev ci-report --output-format badges --out …`, which works against any repository.
 #
 # ---------------------------------------------------------------------------
 # Why there are fewer targets here than in the engine
@@ -295,7 +295,7 @@ test-all: test-fast test-slow ## Both suites — before you call a format done
 # failure; both follow from the state of the code, not from a difference of opinion.)
 lint: ## ruff over content/, and the score recorded for the gate
 	-$(RUFF) check $(LINT_PATHS)
-	@$(FREEPORTS_DEV) lint-score $(REPO) --out --format none
+	@$(FREEPORTS_DEV) lint-score $(REPO) --out --output-format none
 
 fmt: ## Reformat content/ with ruff
 	$(RUFF) format $(LINT_PATHS)
@@ -310,10 +310,10 @@ fmt-check: ## Verify the formatting without rewriting anything
 # test at all. Both are counted by **document**, not by format: a format with one `report.pdf` is one
 # document, and a format with four is four.
 coverage: ## How much of this repository is tested, by document
-	$(FREEPORTS_DEV) coverage $(REPO) --out --format none
+	$(FREEPORTS_DEV) coverage $(REPO) --out --output-format none
 
 doc-coverage: ## Public Python objects under content/ carrying a docstring
-	@$(FREEPORTS_DEV) doc-coverage $(REPO) --out --format none
+	@$(FREEPORTS_DEV) doc-coverage $(REPO) --out --output-format none
 
 ##@ Validation
 
@@ -494,12 +494,12 @@ branch-class: ## Which class this branch is in, and the rule that put it there
 # `info.version` must move with it — otherwise the manifest claims that version X covers content Y,
 # which is false, and the point of the field is that it is not.
 #
-# `--update` writes the new fingerprint **only when the manifest is already entitled to hold it**,
+# `fingerprint update` writes the new fingerprint **only when the manifest is already entitled to hold it**,
 # which is to say once the version has moved. On a dev branch a fingerprint that moved without its
 # version is a loud warning and the value is deliberately *not* written — writing it is exactly how
 # the manifest would come to hold the false statement. On a prod branch it refuses.
 fingerprint: ## Check that the manifest's hash of its own contents moved with its version
-	@$(FREEPORTS_DEV) fingerprint $(REPO) --update
+	@$(FREEPORTS_DEV) fingerprint update $(REPO)
 
 ##@ Cleaning
 

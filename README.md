@@ -207,7 +207,7 @@ tests.formats.integration — 79.55 is under the minimum of 86.
 
 grants.coverage, grants.keys_online — measured at 4284ac78, not at this one. Run `make ci` to take it again.
 
-formats.integration — last run at 4284ac78, not at HEAD (82636ca4). Run `make test-slow`.
+formats.integration — last run at 4284ac78, not at HEAD (b72c4bf7). Run `make test-slow`.
 
 *pass* — measured, current, and at or above the minimum this repository asks for.
 
@@ -235,17 +235,18 @@ editing it:
 | `sha256.tests` | `tests/formats/` | files only added: minor; any changed or removed: major |
 | `info.validation_sha256` | every granted file | patch |
 
-`tests/formats.sha256` is the per-file list behind `sha256.tests`, and checks by hand:
+`sha256.tests` checks by hand with the same recipe as the others:
 
 ```sh
-sha256sum -c tests/formats.sha256    # the expected outputs are what was recorded
-sha256sum tests/formats.sha256       # equals sha256.tests
+find tests/formats -type f | LC_ALL=C sort | xargs sha256sum | sha256sum    # equals sha256.tests
 ```
 
-When a fingerprint moves, `info.version` must move too; `freeports-dev fingerprint --propose`
-offers the bump above, and you can always choose another. On a `dev` branch the hook warns and
-does **not** write the new fingerprint — writing it would leave the manifest claiming that version
-X covers content Y, which is a false statement, and the point of the field is that it is not one.
+When a fingerprint moves, the commit hook says why it proposes the bump above and offers three
+answers: the proposal, a version you write, or `info.version` kept as it is, which writes the new
+fingerprints under it with a warning that it now covers two contents. With no terminal to answer on,
+nothing is written: a `dev` branch warns and a `prod` branch refuses.
+`freeports-dev fingerprint --propose` offers the same choice by hand. Which expected outputs were
+added or changed comes from git; outside a repository a move of `sha256.tests` is proposed as a major.
 
 `info.requires_api` names the engine's plugin API this repository is written against, as
 `MAJOR.MINOR`. An engine whose API has the same major and at least that minor runs it silently;
