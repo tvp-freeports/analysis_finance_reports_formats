@@ -12,7 +12,7 @@
 #     miss them, so anchors here are prefix-only `^…` unless the exact line was checked.
 #   - a scalar `font_size` is matched within ±0.001: the same title is 26.00 in one PDF and
 #     26.03 in the next (EURIZON-IT24), so sizes are always written as intervals [low, high].
-#   - `font` is the normalised name (lower case, spaces/dots -> '-'), as inspect-page shows it.
+#   - `font` is the normalised name (lower case, spaces/dots -> '-'), as `freeports-dev page lines` shows it.
 #   - no YAML anchors/aliases on purpose: the EURIZON-IT24 criterion is repeated on each page.
 
 - 1:

@@ -28,7 +28,7 @@ is not yours, and write only where you point them:
 
 ```sh
 freeports-dev make-tests <FORMAT>              # write a format's reference output
-freeports-dev inspect-page -f <FORMAT> -p <N>  # look at a page while writing a format
+freeports-dev page lines -f <FORMAT> -p <N>   # look at a page while writing a format
 freeports-dev test --repo <path> --all         # somebody else's repository, both suites
 freeports-dev ci-report --repo <path> -f json  # their figures, as a model to query
 freeports-validate check-grants                # verify every claim made in validation/
@@ -206,8 +206,6 @@ the code somebody fixes.
 tests.formats.integration — 79.55 is under the minimum of 86.
 
 grants.coverage, grants.keys_online — measured at 4284ac78, not at this one. Run `make ci` to take it again.
-
-formats.integration — last run at 4284ac78, not at HEAD (b72c4bf7). Run `make test-slow`.
 
 *pass* — measured, current, and at or above the minimum this repository asks for.
 

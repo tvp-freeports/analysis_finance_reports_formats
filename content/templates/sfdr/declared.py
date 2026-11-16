@@ -90,11 +90,14 @@ def only_declared_funds(pipe):
             if MatchFund(name).n_name in declared:
                 kept.append(block)
             else:
-                log.warn(
+                # `error`, come nel filtro del motore: i fondi dichiarati sono tutti quelli che il
+                # documento principale nomina, quindi un nome che non coincide è un articolo perso.
+                log.error(
                     "'{}' is not a fund this report declares: the annex's article is dropped - it "
                     "is either another fund's annex or the same fund written differently".format(
                         name
-                    )
+                    ),
+                    coord_ref_1=name,
                 )
         return kept
 

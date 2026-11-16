@@ -154,7 +154,8 @@ class PageCarryover:
         if page is None:
             log.error(
                 "a block with no '{}' cannot leave anything to the next page: it is dropped"
-                .format(self.page_key)
+                .format(self.page_key),
+                page_key=self.page_key,
             )
             return {}
         return {self.promise_id(page): str(block.content).strip()}

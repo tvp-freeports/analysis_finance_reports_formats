@@ -30,13 +30,15 @@ class Recorder:
     def __init__(self):
         self.warnings = []
         self.errors = []
+        self.error_fields = []
         self.debugs = []
 
     def warn(self, message, **_):
         self.warnings.append(message)
 
-    def error(self, message, **_):
+    def error(self, message, **fields):
         self.errors.append(message)
+        self.error_fields.append(fields)
 
     def debug(self, message, **_):
         self.debugs.append(message)
@@ -137,12 +139,17 @@ class TestTheAnnexOfAnotherFund:
 
     def test_the_article_is_dropped(self, annex_filter, recorder):
         assert annex_filter(sign_blocks("MEDIOLANUM PREMIER"), [Fund(name=FUND)]) == []
-        assert len(recorder.warnings) == 1
-        assert "MEDIOLANUM PREMIER" in recorder.warnings[0]
+        assert len(recorder.errors) == 1
+        assert not recorder.warnings
+        assert "MEDIOLANUM PREMIER" in recorder.errors[0]
 
-    def test_the_warning_names_both_readings(self, annex_filter, recorder):
+    def test_the_error_names_both_readings(self, annex_filter, recorder):
         annex_filter(sign_blocks("MEDIOLANUM PREMIER"), [Fund(name=FUND)])
-        assert "written differently" in recorder.warnings[0]
+        assert "written differently" in recorder.errors[0]
+
+    def test_the_name_is_the_anchor_of_the_row(self, annex_filter, recorder):
+        annex_filter(sign_blocks("MEDIOLANUM PREMIER"), [Fund(name=FUND)])
+        assert recorder.error_fields[0] == {"coord_ref_1": "MEDIOLANUM PREMIER"}
 
     def test_the_other_funds_of_the_job_do_not_rescue_it(self, annex_filter):
         data = [Fund(name=FUND), equity(FUND), Fund(name="MEDIOLANUM BASE")]
