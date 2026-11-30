@@ -143,6 +143,29 @@ once, rather than for the one file, contributor or methodology you would name on
 | [By methodology — the files it covers](validation/report/methodology-file.md) | `freeports-validate granted-with <methodology>` |
 | [By methodology — who adopted it](validation/report/methodology-contributor.md) | `freeports-validate granted-with -c <methodology>` |
 
+## The tools
+
+`requirements.txt` says how to install them, and `make venv` does it, into `venv/freeports-dev/`
+inside this repository:
+
+```sh
+make venv FREEPORTS_DEV_PACKAGES=<folder of wheels, or index URL>
+```
+
+The freeports packages are not on a public index, so their source has to be said: as above, with the
+variable of the same name, or as `dev.packages` in the configuration file. A folder of wheels is the
+`dist/` an engine checkout builds with `make dist`; an index has to serve their dependencies too.
+Once the environment is there the `Makefile` and the commit hook use it; without it they use the
+commands on the `PATH`. `make requirements` rewrites the file from the versions installed where it
+runs.
+
+The `freeports` command comes with the engine's wheel, so `make venv` installs it with the rest. An
+engine installed from its source has only the Python module: then run `make install-binary` in the
+engine checkout, or install it from your distribution. `make doctor` says whether it is found.
+
+The file says how the tools are installed. What the repository needs of them is `info.requires` in
+`package.yaml`.
+
 ## What a commit here has to clear
 
 `ci.yaml` at the root says how this repository is gated, and it is the only file to open to answer
@@ -207,6 +230,8 @@ tests.formats.integration — 79.55 is under the minimum of 86.
 
 grants.coverage, grants.keys_online — measured at 4284ac78, not at this one. Run `make ci` to take it again.
 
+formats.integration — did not pass. Run `make test-slow`.
+
 *pass* — measured, current, and at or above the minimum this repository asks for.
 
 *below* — measured, and under that minimum.
@@ -246,9 +271,18 @@ nothing is written: a `dev` branch warns and a `prod` branch refuses.
 `freeports-dev fingerprint --propose` offers the same choice by hand. Which expected outputs were
 added or changed comes from git; outside a repository a move of `sha256.tests` is proposed as a major.
 
-`info.requires_api` names the engine's plugin API this repository is written against, as
-`MAJOR.MINOR`. An engine whose API has the same major and at least that minor runs it silently;
-any other runs it with a warning. `freeports --version -v` prints the API an engine offers.
+`info.requires` names what this repository is written against, as `component.area` and
+`MAJOR.MINOR`:
+
+| Requirement | What it covers | Where the installed version is printed |
+|---|---|---|
+| `freeports.plugin` | what the code of a format sees of the engine | `freeports --version -v` |
+| `freeports-dev.formats_repo` | the templates, the fixtures and the checks of the commit gate | `freeports-dev --version -v` |
+| `freeports-validate.grants` | what a grant covers and how it is verified | `freeports-validate --version -v` |
+
+A requirement is satisfied by the same major and at least that minor. The engine reads
+`freeports.plugin`: when its own area does not satisfy it, it runs the repository with a warning.
+The other two say which tools to install and are not checked at run time.
 
 A run made with `freeports --record` keeps this repository's version, its declared fingerprints
 and the ones computed from the files it actually used. When the two differ, the run used work this

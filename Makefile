@@ -7,6 +7,7 @@
 # quotes these recipes in full, and two formulations of the same thing always diverge.
 #
 #     make init        first time, from a fresh clone: point git at .githooks/
+#     make venv        the tools of requirements.txt, in venv/freeports-dev/
 #     make test        the per-page suite — the loop format development runs in
 #     make ci-fast     what the commit hook runs on a dev branch
 #     make ci-full     what it runs on a prod branch: everything, measured here
@@ -90,15 +91,35 @@ MAKEFLAGS += -Otarget
 # ---------------------------------------------------------------------------
 # The commands
 # ---------------------------------------------------------------------------
-# Taken from `PATH`, and not from a virtualenv this file guesses at. A format repository installs
-# nothing: the tools come from the `freeports-dev` environment created in the engine repository, and
-# the hook refuses to run outside it. Naming them as variables is what lets a checkout be tested
-# against a build of the engine that is not the installed one:
+# **The repository's own environment first, then `PATH`.** `make venv` creates `venv/freeports-dev/`
+# from `requirements.txt`; once it is there its commands are the ones run, by this file and by the
+# commit hook. Without it they are taken from `PATH`: pipx, `pip install --user`, a distribution's
+# package or an activated environment serve just as well. Naming them as variables is what lets a
+# checkout be tested against a build of the engine that is not the installed one:
 #
 #     make test FREEPORTS_DEV=../analysis_finance_reports/venv/freeports-dev/bin/freeports-dev
+VENV     = venv/freeports-dev
+BIN_DIR  = $(if $(filter Windows_NT,$(OS)),Scripts,bin)
+VENV_BIN = $(VENV)/$(BIN_DIR)
+ifneq ($(wildcard $(VENV_BIN)/freeports-dev*),)
+export PATH := $(CURDIR)/$(VENV_BIN):$(PATH)
+FREEPORTS_DEV      ?= $(VENV_BIN)/freeports-dev
+endif
+ifneq ($(wildcard $(VENV_BIN)/freeports-validate*),)
+FREEPORTS_VALIDATE ?= $(VENV_BIN)/freeports-validate
+endif
+ifneq ($(wildcard $(VENV_BIN)/ruff*),)
+RUFF               ?= $(VENV_BIN)/ruff
+endif
 FREEPORTS_DEV      ?= freeports-dev
 FREEPORTS_VALIDATE ?= freeports-validate
 RUFF               ?= ruff
+
+# What `make venv` builds the environment with, and where it takes the freeports packages from: a
+# folder of wheels or the URL of an index. Left empty, `freeports-dev` is asked when there is one,
+# which also reads `dev.packages` from the configuration file; with nothing said pip uses its own.
+PYTHON                 ?= python3
+FREEPORTS_DEV_PACKAGES ?=
 
 # The repository being acted on, named outright rather than inherited.
 #
@@ -176,7 +197,7 @@ GRANT_REPORT_DIR  = validation/report
 GRANT_TABLES      = file-contributor file-methodology contributor-methodology \
                     contributor-file methodology-file methodology-contributor
 
-.PHONY: help doctor init githooks \
+.PHONY: help doctor init githooks venv requirements \
         check test test-fast test-slow test-all \
         lint fmt fmt-check coverage doc-coverage \
         validation validation-report check-grants check-keys \
@@ -185,13 +206,35 @@ GRANT_TABLES      = file-contributor file-methodology contributor-methodology \
 
 ##@ Help
 
-help: ## List the available targets
+# `make help OUTPUT=json` gives the same list to a program, read from the same `##` comments: one
+# object with the repository and, per target, its group, its prerequisites (`.WAIT` only orders them,
+# so it is left out) and its description. Any other value of OUTPUT is the text for a person, since
+# make also reads OUTPUT from the environment and a stray one must not break `make help`.
+help: ## List the available targets (OUTPUT=json: the same list as JSON, for a program)
+ifeq ($(OUTPUT),json)
+	@awk -v repository="$(CURDIR)" \
+	     'function quoted(text) { gsub(/\\/, "\\\\", text); gsub(/"/, "\\\"", text); \
+	                              gsub(/\t/, "\\t", text); return "\"" text "\"" } \
+	     BEGIN { printf "{\"repository\": %s, \"targets\": [", quoted(repository) } \
+	     /^##@/ { group = substr($$0, 5); next } \
+	     /^[a-zA-Z0-9_.-]+:.*##/ { \
+	       target = $$0; sub(/:.*/, "", target); \
+	       description = $$0; sub(/^[^#]*## */, "", description); sub(/ +$$/, "", description); \
+	       before = $$0; sub(/^[^:]*:/, "", before); sub(/##.*/, "", before); \
+	       count = split(before, names, " "); prerequisites = ""; \
+	       for (i = 1; i <= count; i++) if (names[i] != ".WAIT") \
+	         prerequisites = prerequisites (prerequisites == "" ? "" : ", ") quoted(names[i]); \
+	       printf "%s\n  {\"target\": %s, \"group\": %s, \"prerequisites\": [%s], \"description\": %s}", \
+	              (listed++ ? "," : ""), quoted(target), quoted(group), prerequisites, quoted(description) } \
+	     END { print "\n]}" }' $(MAKEFILE_LIST)
+else
 	@awk 'BEGIN {FS = ":.*##"} \
 	     /^##@/ { printf "\n%s\n", substr($$0, 5); next } \
 	     /^[a-zA-Z0-9_.-]+:.*##/ { printf "  %-18s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@echo
 	@echo "Repository: $(CURDIR)"
 	@echo "Details and diagnosis: make doctor"
+endif
 
 # What is installed, what is missing, and what supplies it. The counterpart of the engine's target
 # of the same name, and the first thing to run when a recipe here fails for a reason that has
@@ -200,14 +243,18 @@ doctor: ## Diagnosis: what is installed, what is missing, and where it comes fro
 	@echo "Environment"
 	@if [ -n "$$VIRTUAL_ENV" ]; then echo "  virtualenv     $$VIRTUAL_ENV"; \
 	 elif [ -n "$$CONDA_DEFAULT_ENV" ]; then echo "  conda          $$CONDA_DEFAULT_ENV"; \
-	 else echo "  none active    ->  source <engine>/venv/freeports-dev/bin/activate"; fi
+	 else echo "  none active"; fi
+	@if [ -d "$(VENV_BIN)" ]; then echo "  repository's   $(VENV)"; \
+	 else echo "  repository's   none  ->  make venv"; fi
 	@echo
 	@echo "Commands this file calls"
 	@for cmd in $(FREEPORTS_DEV) $(FREEPORTS_VALIDATE) freeports $(RUFF); do \
 	    if command -v "$$cmd" >/dev/null 2>&1; then \
 	        echo "  $$cmd: $$(command -v $$cmd)"; \
 	    else \
-	        echo "  $$cmd: MISSING  ->  install the engine's tooling: make dev-formats there"; \
+	        if [ "$$cmd" = freeports ]; then \
+            echo "  $$cmd: MISSING  ->  make venv (it comes with the engine's wheel), or make install-binary in the engine"; \
+        else echo "  $$cmd: MISSING  ->  make venv"; fi; \
 	    fi; \
 	 done
 	@echo
@@ -233,9 +280,24 @@ doctor: ## Diagnosis: what is installed, what is missing, and where it comes fro
 
 init: githooks ## First time, from a fresh clone: everything a checkout needs
 	@echo
-	@echo "Ready. The tools come from the engine's environment:"
-	@echo "  source <engine>/venv/freeports-dev/bin/activate"
-	@echo "Then: make test"
+	@echo "Ready. The tools: \`make venv\` installs those of requirements.txt here;"
+	@echo "the ones already on the PATH serve too. Then: make test"
+
+venv: ## Create venv/freeports-dev from requirements.txt (FREEPORTS_DEV_PACKAGES=<wheels|index>)
+	@source="$(FREEPORTS_DEV_PACKAGES)"; \
+	 [ -n "$$source" ] || source=$$($(FREEPORTS_DEV) requirements packages $(REPO) 2>/dev/null) \
+	     || source=; \
+	 case "$$source" in \
+	     "") from= ;; \
+	     *://*) from=--index-url ;; \
+	     *) from=--find-links ;; \
+	 esac; \
+	 $(PYTHON) -m venv $(VENV) \
+	 && $(VENV_BIN)/python -m pip install --quiet --upgrade pip \
+	 && $(VENV_BIN)/python -m pip install -r requirements.txt $${from:+"$$from" "$$source"}
+
+requirements: ## Rewrite requirements.txt from the versions installed here
+	$(FREEPORTS_DEV) requirements write $(REPO)
 
 githooks: ## Point git at .githooks/, so the commit gate runs
 	git config --local core.hooksPath "$(CURDIR)/.githooks"

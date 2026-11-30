@@ -10,3 +10,6 @@ CLAUDE.md
 
 # Measurements written by the CI commands (see ci.yaml)
 /reports/
+
+# The environment `make venv` creates from requirements.txt: built again in a minute.
+/venv/

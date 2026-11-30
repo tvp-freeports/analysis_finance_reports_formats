@@ -1,0 +1,15 @@
+# The tools this repository is worked on with, in versions compatible with the ones installed where
+# this was written. `make venv` installs them into venv/freeports-dev/, which the Makefile and the
+# commit hook then use; `make requirements` rewrites this file.
+#
+# The freeports packages are not on a public index: say where they are with
+# `make venv FREEPORTS_DEV_PACKAGES=<folder of wheels, or index URL>`, the variable of the same
+# name, or `dev.packages` in the configuration file.
+#
+# The `freeports` command comes with the engine's wheel (`make dist` in an engine checkout), so
+# `make venv` installs it with the rest. An engine installed from its source has only the Python
+# module: then `make install-binary` in the engine checkout, or your distribution.
+freeports>=0.8,<0.9
+freeports-dev>=0.1,<0.2
+freeports-validate>=0.1,<0.2
+ruff>=0.15,<0.16

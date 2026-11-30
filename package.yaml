@@ -2,7 +2,10 @@ schema: v0.0.0
 info:
   description: "Italy - 5 top groups"
   version: v3.0.0
-  requires_api: "1.0"
+  requires:
+    freeports.plugin: "1.0"
+    freeports-dev.formats_repo: "1.0"
+    freeports-validate.grants: "1.0"
   validation_sha256: 702186d344bf8a069f29531e9ef9802901f69fc631bdaee67ea7ea439b309454
 sha256:
   content: 746a12fe31ea1bdfb82d230bbf1b8c57d8bd005899ba1420c65028bd290852bb

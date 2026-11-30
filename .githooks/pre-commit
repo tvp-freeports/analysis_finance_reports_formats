@@ -4,7 +4,8 @@
 # `.githooks/`, which `make githooks` sets up.
 #
 # Four gates, cheapest first:
-#   1. the `freeports-dev` environment must be active (the tests open PDFs through PyMuPDF);
+#   1. the commands the gate runs, `freeports-dev` and `ruff`, must be in the repository's
+#      `venv/freeports-dev/` or on the PATH;
 #   2. the branch's class — on an `off` branch this hook does nothing at all;
 #   3. no non-ASCII filenames may be added;
 #   4. `make pre-commit` — an alias of `make ci-fast`: the linter, the per-page suite, the fast
@@ -47,14 +48,40 @@
 # Note that everything below sees the *working tree*, not the staged snapshot: a commit of a subset
 # of your changes is checked against everything you have on disk.
 
-if [ "$(basename "${VIRTUAL_ENV:-}")" != "freeports-dev" ] && [ "${CONDA_DEFAULT_ENV:-}" != "freeports-dev" ]; then
-    echo "You have to activate \`freeports-dev\` environment to commit" 1>&2
-    echo "In order to do so, execute one of the following:" 1>&2
-    echo "  - venv  →  source venv/freeports-dev/bin/activate" 1>&2
-    echo "            (Windows: source venv/freeports-dev/Scripts/activate)" 1>&2
-    echo "  - conda →  conda activate freeports-dev" 1>&2
-    exit 1
+# **Which commands, not which environment.** This repository *uses* `freeports-dev`; it does not
+# develop it. Requiring a virtualenv by name is right in the engine, where the command itself is
+# being written and an environment nobody can reproduce would make its tests mean nothing. Here the
+# command only has to be there: in the environment `make venv` creates here, which comes first when
+# it exists; or installed with pipx, with `pip install --user`, from a
+# distribution's package, or from an activated environment, it runs the same gate. What does decide
+# whether a commit's measurements can be reproduced is written down already, in the manifest's
+# `requires` and fingerprints.
+#
+# Without either command nothing below can run, not even the class of the branch, so this refuses:
+# the alternative is a gate that fails half-way and says so in a recipe's error instead of here.
+# The repository's own environment, found from where this file is: git is not needed for it.
+if root_of_hook=$(cd "${0%/*}/.." 2>/dev/null && pwd); then
+    for venv_bin in "$root_of_hook/venv/freeports-dev/bin" "$root_of_hook/venv/freeports-dev/Scripts"; do
+        if [ -d "$venv_bin" ]; then
+            PATH="$venv_bin:$PATH"
+            export PATH
+        fi
+    done
 fi
+
+for command in freeports-dev ruff; do
+    if ! command -v "$command" >/dev/null 2>&1; then
+        echo "$command is not on the PATH, and the commit gate runs it." 1>&2
+        echo "Run \`make venv\`, install the freeports tooling, or activate its environment:" 1>&2
+        echo "  - installed →  pipx install freeports-dev, pip install --user freeports-dev," 1>&2
+        echo "                 or your distribution's package (ruff: the same, or pipx install ruff)" 1>&2
+        echo "  - venv      →  source <engine>/venv/freeports-dev/bin/activate" 1>&2
+        echo "                 (Windows: source <engine>/venv/freeports-dev/Scripts/activate)" 1>&2
+        echo "  - conda     →  conda activate freeports-dev" 1>&2
+        echo "\`make doctor\` lists what is installed and what is missing." 1>&2
+        exit 1
+    fi
+done
 
 # The repository being committed, named outright rather than inherited.
 #
