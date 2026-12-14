@@ -39,9 +39,11 @@
 # **What refuses, and on which branch.** `ci.yaml` at the root puts every branch in one of three
 # classes. On `prod` a missed threshold, a failing suite, a figure nobody could measure, or a
 # fingerprint that moved with nobody to choose a version refuses the commit. On `dev` all of
-# that is measured and reported and nothing is refused — the Makefile's gates run the suites and the
-# grant checks in a mode that records rather than raises, precisely so that this decision is
-# `ci-check`'s alone. On `off` this hook returns immediately. `freeports-dev branch-class` prints the
+# that is measured and reported, and only one thing refuses: a suite `enforced_on_dev` names (the
+# per-page suite) that failed at this commit — `FREEPORTS_CI_ALLOW_BROKEN=1 git commit` lets that
+# through on purpose, recorded as forced. The Makefile's gates run the suites and the grant checks
+# in a mode that records rather than raises, precisely so that this decision is `ci-check`'s alone.
+# On `off` this hook returns immediately. `freeports-dev branch-class` prints the
 # class you are on and the rule that put you there; run it first when this hook does something you
 # did not expect.
 #
@@ -206,21 +208,35 @@ git -C "$repo_root" add -- $refreshed 2>/dev/null \
 # The verdict, and the only thing in this file that refuses.
 #
 # **The branch class decides.** The two steps of the gate that are *meant* to refuse — `ci-check`
-# and the fingerprint rule — already know which branch this is and act accordingly, so on a `dev`
-# branch a failing `make` means something else went wrong: a tool that is not installed, a
-# measurement that crashed, a target that could not read what it needed. That is worth saying
-# loudly and it is not worth refusing a commit over, for exactly the reason the suites are recorded
-# rather than announced — a `dev` branch measures and reports, and `prod` is where nothing may be
-# unknown.
+# and the fingerprint rule — already know which branch this is and act accordingly. On a `prod`
+# branch any failure refuses. On a `dev` branch a failing `make` usually means something else went
+# wrong — a tool that is not installed, a measurement that crashed — and that is said loudly and not
+# refused, because a `dev` branch measures and reports.
 #
-# So the refusal is conditional on the class, and the class alone. Nothing in this file decides
-# anything else.
+# **The exception is a suite `ci.yaml` lists under `enforced_on_dev`.** The per-page suite runs at
+# every commit and compares every page with its frozen reference output, so a red one means an
+# output moved that nobody regenerated: a regression on another page, or a reference forgotten. A
+# notification nobody has to read would let that ride along until prod refused it. The `make` exit
+# status cannot tell that apart from a missing tool, so on dev the verdict is asked of `ci-check`
+# again — a fifth of a second, and only when something failed.
+#
+# Committing a failure on purpose — a format still being written — is
+# `FREEPORTS_CI_ALLOW_BROKEN=1 git commit`, not `--no-verify`: the hook still runs, the failure is
+# still recorded and staged with the report, and `ci-check` says who let it through.
 if [ -n "${gate_status:-}" ]; then
 	if [ "$branch_class" = "prod" ]; then
 		echo 1>&2
 		echo "Commit gate failed — commit refused. Run \`make ci-full\` to see it again, or" 1>&2
 		echo "\`make ci-check\` for just the verdict table. \`make branch-class\` says why this" 1>&2
 		echo "branch enforces rather than reports. Commit with --no-verify if you know better." 1>&2
+		exit 1
+	fi
+	if ! freeports-dev ci-check --repo "$repo_root" >/dev/null 2>&1; then
+		echo 1>&2
+		echo "Commit refused: a suite that ci.yaml enforces on dev branches too failed at this" 1>&2
+		echo "commit (\`make ci-check\` names it). Fix it, or commit the failure on purpose with" 1>&2
+		echo "  FREEPORTS_CI_ALLOW_BROKEN=1 git commit ..." 1>&2
+		echo "which records it as forced." 1>&2
 		exit 1
 	fi
 	echo 1>&2

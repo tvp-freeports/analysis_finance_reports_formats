@@ -8,6 +8,8 @@
 #   thresholds     --min tests.formats.integration=86   FREEPORTS_CI_MIN_TESTS_FORMATS_INTEGRATION
 #   branch class   --branch-class prod                  FREEPORTS_CI_BRANCH_CLASS
 #   key server     --keyserver URL                      FREEPORTS_VALIDATE_KEYSERVER
+#   dev-enforced   --enforce-on-dev SUITE               FREEPORTS_CI_ENFORCED_ON_DEV
+#   let it through --allow-broken                       FREEPORTS_CI_ALLOW_BROKEN=1
 #
 # `freeports-dev branch-class` prints the class of the branch you are on and the rule that
 # produced it. It is the first thing to run when a commit hook does something unexpected.
@@ -16,7 +18,8 @@ branches:
   # A missed threshold, a failing suite or a figure nobody could measure refuses the commit, and a
   # moved `validation_sha256` with no version bump refuses it too.
   prod: [main, master, "release/*"]
-  # Everything is measured and reported; nothing refuses the commit. Format work happens here.
+  # Everything is measured and reported; only a suite in `enforced_on_dev` that failed refuses.
+  # Format work happens here.
   dev: [dev]
   # The hook does nothing at all.
   off: [experimental, "wip/*", "spike/*"]
@@ -24,6 +27,17 @@ branches:
   default: dev
 
 keyserver: https://keys.openpgp.org
+
+# The exception to "a dev branch only reports": these suites refuse a dev commit too when they fail
+# at it. The per-page suite runs at every commit and compares each page with its frozen reference
+# output, so a red one means an output moved that nobody regenerated — a regression on another page,
+# or a reference forgotten. Only a failure refuses; a suite not run or stale stays a notification.
+#
+# To commit a failure on purpose (a format still being written):
+#   FREEPORTS_CI_ALLOW_BROKEN=1 git commit ...
+# The hook still runs and the failure is recorded as forced. `allow_broken: true` here would do the
+# same for every commit on every dev branch, which is rarely what anybody means.
+enforced_on_dev: [formats.single_page]
 
 # Seeded at the figures measured on 2026-09-08, never at an aspiration. A metric named nowhere here
 # is reported and gates nothing — which is what the metrics whose measurement is not built yet are.
