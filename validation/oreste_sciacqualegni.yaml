@@ -84,7 +84,7 @@ data:
       - path: tests/formats/ANIMA-EN23/out/investments_managers_to_funds.csv
         sha256: d1aefaa8691cc4019a3698a9ed7f2aa03aacbb3ea91dfe921f5e58f1a133ac24
       - path: tests/formats/ANIMA-EN23/out/.log.csv
-        sha256: 724abf28bebf480db284b6278b13274c9b2b89646d8e2292dc2173fb872b642b
+        sha256: edd68f1b122ed88e3cc52ca3cc1262349ff664b08c73fb4ddc879db6162289ed
       - path: tests/formats/ANIMA-EN23/pages/fund_assets/59-pdf_blks.json
         sha256: c15a01066e81a94d07dabeb3b4afc92a132a2f1a33f2a8007e796cb34acdb715
       - path: tests/formats/ANIMA-EN23/pages/fund_assets/59-results.json
@@ -456,9 +456,9 @@ data:
       - path: tests/formats/EURIZON-EN21/out/funds_sfdr_classification.csv
         sha256: 595917539cd96498dfd83e65aa660bb0743ad80165c0337afe889b5677846d51
       - path: tests/formats/EURIZON-EN21/out/investments_add_infos.yaml
-        sha256: 987f0553cb2f2fda1f7b68ef6c371110c55a3b5dda4295f8617a3b0ed4bb2ccc
+        sha256: a91774d2367228435546bcaeabb23e9ddfbbf12682d5dde943f5f3c5c4857230
       - path: tests/formats/EURIZON-EN21/out/investments.csv
-        sha256: 5f290cf87c25aebecceb59a5478412073654cba5b3360909312252a069480e7a
+        sha256: 802b03b78a7c7a340fef8a91a844cc480bc6a22bc68bed20c29837bc4442768c
       - path: tests/formats/EURIZON-EN21/out/investments_managers_to_funds.csv
         sha256: aac770fce6a9d3d3de7fa7f8f98d2fba7d8cab1cf76f8a6620267f8ceff214b8
       - path: tests/formats/EURIZON-EN21/out/.log.csv
@@ -1005,18 +1005,242 @@ data:
         sha256: 3106acfec2f6613d303a22764ff979843d8d2db98994ea8966df324ed7c97fe4
       - path: tests/formats/UBS-EN23/pages/manco/filter_data.json
         sha256: f6d8de95c361b0fb74a28f5172106cae69795a332aa00945fcea751a7d5b774e
+      - path: tests/formats/AMUNDI-EN24/pages/esg_indicators/778-pdf_blks.json
+        sha256: c53491acbdba066ca89094c18adad51841b36a12c636e8ccebb86bf854e5e65d
+      - path: tests/formats/AMUNDI-EN24/pages/esg_indicators/778-results.json
+        sha256: 1e3c2cd96c61039b328b8271c23cff8e1550814a63fd0869513b57eba8c851bd
+      - path: tests/formats/AMUNDI-EN24/pages/esg_indicators/778-txt_blks.json
+        sha256: ef34ddd3c709879798d2c2f63e2e9e4345c8868948279ee57f60384a6e581c85
+      - path: tests/formats/AMUNDI-EN24/pages/esg_indicators/filter_data.json
+        sha256: 06bd2892211e9256d65177d6c24be806ace87badacc99b0e0d9d812d5229647e
+      - path: tests/formats/AMUNDI-EN24/pages/fund_assets/360-pdf_blks.json
+        sha256: d35d51fb859e6b478639d3dbfe046bc7329d1b57805b90b377dd46dfee949c88
+      - path: tests/formats/AMUNDI-EN24/pages/fund_assets/360-results.json
+        sha256: 5e105df6d2811b6689fb80b2aa0ea720fa1aaed6681c1c0154fb0b01a8c512de
+      - path: tests/formats/AMUNDI-EN24/pages/fund_assets/360-txt_blks.json
+        sha256: f0878bcfea830454243c21ea43b0d5a8fdeb014f1da8e62c147985078b871a4a
+      - path: tests/formats/AMUNDI-EN24/pages/fund_assets/filter_data.json
+        sha256: b10cd04b30f876c97b0fc3c57f39f8a691dc09d0f91e76d1cb6332c75515926a
+      - path: tests/formats/AMUNDI-EN24/pages/fund_assets_right/361-pdf_blks.json
+        sha256: 7fd7e5ddb8da5748d1964fa6b97860c3d2444497b173c90a98befc5dfd9d9cc8
+      - path: tests/formats/AMUNDI-EN24/pages/fund_assets_right/361-results.json
+        sha256: c49a27f4364c5cece0b56dc5b0f7489801e7cc102fa3faa1ae0550a927938394
+      - path: tests/formats/AMUNDI-EN24/pages/fund_assets_right/361-txt_blks.json
+        sha256: 7a0ebede9f1e55803880b6a86999c0537c5179463386839827e7b26d694645a3
+      - path: tests/formats/AMUNDI-EN24/pages/fund_assets_right/filter_data.json
+        sha256: 345a746cab344059858e6b2e0b1281fea1623d714ee3f6cdfb1be59564e32ba1
+      - path: tests/formats/AMUNDI-EN24/pages/inv_managers_begin/8-pdf_blks.json
+        sha256: 15a75efe74d28ae806106a3698f65b58eb9ae57ab379b5ea62d83551d5304216
+      - path: tests/formats/AMUNDI-EN24/pages/inv_managers_begin/8-results.json
+        sha256: eb5045146be85544a93759ff1a3d3d875b2446d7c65086285e4313e4f13a4893
+      - path: tests/formats/AMUNDI-EN24/pages/inv_managers_begin/8-txt_blks.json
+        sha256: 8b428c198383f8f69971b8d7489ee38acfeddd7945207f8fa2ceb7898491f86b
+      - path: tests/formats/AMUNDI-EN24/pages/inv_managers_begin/filter_data.json
+        sha256: 56ae96eb89b12fb90551f501f7b5b25e6acd479b8b330ca10a98785f25d0ca0f
+      - path: tests/formats/AMUNDI-EN24/pages/inv_managers_end/9-pdf_blks.json
+        sha256: 4c2c63928441df6be88a04c552cf50b4781f5a0ed5bf96701f2007fc962be20f
+      - path: tests/formats/AMUNDI-EN24/pages/inv_managers_end/9-results.json
+        sha256: cfa2e05e4bab309e702635932eda3a7fe20e40f85409f9fb0450717fc4616ea3
+      - path: tests/formats/AMUNDI-EN24/pages/inv_managers_end/9-txt_blks.json
+        sha256: b1e6f89959d6cc3f6fdfbd33e77256c33f4bb868aca1135be9a36d6e68512880
+      - path: tests/formats/AMUNDI-EN24/pages/inv_managers_end/filter_data.json
+        sha256: 56ae96eb89b12fb90551f501f7b5b25e6acd479b8b330ca10a98785f25d0ca0f
+      - path: tests/formats/AMUNDI-EN24/pages/manco/7-pdf_blks.json
+        sha256: 2160a93e37499221656775320d7fccb8d5fdc81eaffd2f2bfc0f56143c93a943
+      - path: tests/formats/AMUNDI-EN24/pages/manco/7-results.json
+        sha256: b5c4d0b2e822663b7b0a5b85b381bc8a2c13512503d80ea33667dee0cbf971b5
+      - path: tests/formats/AMUNDI-EN24/pages/manco/7-txt_blks.json
+        sha256: 902bc6d8caad11ef309863e0f41a2678e92f1c62918c58f1037129603459be09
+      - path: tests/formats/AMUNDI-EN24/pages/renaming/510-pdf_blks.json
+        sha256: e048bafb719332e7cbfbc9b94af36a18ce3758333868ce59a8cbbbc3fe240441
+      - path: tests/formats/AMUNDI-EN24/pages/renaming/510-results.json
+        sha256: 2cc4e38ef8d789e9750cb70e61dc59fa209d701595f56476bc178ea42d92985c
+      - path: tests/formats/AMUNDI-EN24/pages/renaming/510-txt_blks.json
+        sha256: 1b05877250a0f161b71e16a63aa88f2f79465c0189ec9bbea63e416828580fd0
+      - path: tests/formats/AMUNDI-EN24/pages/renaming/filter_data.json
+        sha256: 1c3e77ae9c8ed9d3c8e2d1253f6513e6f536950c1df893087468901b33a3220f
+      - path: tests/formats/AMUNDI-EN24/pages/sfdr_classification/777-pdf_blks.json
+        sha256: 725092f95d5b7f94e430c520b6bdabde8f63edd40e0c62b5118dbb14edf7901e
+      - path: tests/formats/AMUNDI-EN24/pages/sfdr_classification/777-results.json
+        sha256: 291c229b6a89b5459850b137749591ce59996dcb180303ddbfdc4f4592362131
+      - path: tests/formats/AMUNDI-EN24/pages/sfdr_classification/777-txt_blks.json
+        sha256: b335d9ab2c95b7835b428c7c3a9998c54d087d8b3b8a3485735aede5359f986c
+      - path: tests/formats/AMUNDI-EN24/pages/sfdr_classification/filter_data.json
+        sha256: 06bd2892211e9256d65177d6c24be806ace87badacc99b0e0d9d812d5229647e
+      - path: tests/formats/AMUNDI-IT24/pages/fund_assets_begin/20-pdf_blks.json
+        sha256: aa3bddc4026a56aa99f8ebca738c6ea1045e390a0cf25342d6d0cab4a46f5bc7
+      - path: tests/formats/AMUNDI-IT24/pages/fund_assets_begin/20-results.json
+        sha256: ec73a46361cc0d58264ab721b908365f9732147e8bb3e393b5503d1307f0d6d1
+      - path: tests/formats/AMUNDI-IT24/pages/fund_assets_begin/20-txt_blks.json
+        sha256: 52fce5b56cb4df886db5a851992e01774b3691e6f973cdf4cf168c8706292955
+      - path: tests/formats/AMUNDI-IT24/pages/fund_assets_begin/filter_data.json
+        sha256: 13661ea1e35f570741107767c96f13b1710de16b0737b1d7103d3dfbcb93fead
+      - path: tests/formats/AMUNDI-IT24/pages/fund_assets_end/21-pdf_blks.json
+        sha256: 077ac4bdf45f3022e63ebd032725fc5a477ab5abe909c178e15b0c946621d8a0
+      - path: tests/formats/AMUNDI-IT24/pages/fund_assets_end/21-results.json
+        sha256: 7dc2085e6793e729d8fa985944b6ef1560f4ec7a7d4df10d1976e58733172d29
+      - path: tests/formats/AMUNDI-IT24/pages/fund_assets_end/21-txt_blks.json
+        sha256: c6c64d666c9a1f8e9b1e1838d80b2740d501c71158c399a2005c54915e5aae48
+      - path: tests/formats/AMUNDI-IT24/pages/fund_assets_end/filter_data.json
+        sha256: 48ec4c2048d3e3bfce179f99edef2d5676c2d9cd60493311c4d46d8170c44e94
+      - path: tests/formats/AMUNDI-IT24/pages/manco/2-pdf_blks.json
+        sha256: 43cb9eafe8158a0d124209d30d9dda7a85b4bcfdcbd0a3607c7d4a5a38b3b22b
+      - path: tests/formats/AMUNDI-IT24/pages/manco/2-results.json
+        sha256: 21587a88ec0576b6a94dbf0d50e4c63fc9884db06a368ba0f94087420769a603
+      - path: tests/formats/AMUNDI-IT24/pages/manco/2-txt_blks.json
+        sha256: 999118a0ce43285df8c820611dc347042f1264426eebace59b901e1da9c33ea3
+      - path: tests/formats/AMUNDI-IT24/pages/sfdr_classification/739-pdf_blks.json
+        sha256: 7f65f1453c4f4b07f82616bae61aff1cd2cf32c8b4ef55ec6ac3022b4e64e03d
+      - path: tests/formats/AMUNDI-IT24/pages/sfdr_classification/739-results.json
+        sha256: ed61913c11ce98ca92586143e82cf8ea896aad052eb4efacbd75ead2884d7f56
+      - path: tests/formats/AMUNDI-IT24/pages/sfdr_classification/739-txt_blks.json
+        sha256: 72b03a33d3d6311c6a3b1623b1b9f6ba59c767c78596f377b7e1ac07f2d3bf50
+      - path: tests/formats/AMUNDI-IT24/pages/sfdr_classification/filter_data.json
+        sha256: 7e799f3741b0dee3c3627f295094aacecfcc34b3eb5bd076349ee6f659dee88b
+      - path: tests/formats/ANIMA-EN23/pages/sfdr_classification/931-pdf_blks.json
+        sha256: 9403a88d72f690dce5632ad4b743afcb748618eb67081e1e9e072a84c7f60613
+      - path: tests/formats/ANIMA-EN23/pages/sfdr_classification/931-results.json
+        sha256: 47c5e4caa116d5196f95e28d586517dbc5babb7d68c6e6328304f656c4f357df
+      - path: tests/formats/ANIMA-EN23/pages/sfdr_classification/931-txt_blks.json
+        sha256: 5bd88742c99cc8eeee94793656b506782a194af611494428c59b503b95fd29b3
+      - path: tests/formats/ANIMA-EN23/pages/sfdr_classification/filter_data.json
+        sha256: 940d24b8ecb9426ab8ccc371cc20d510ae82ade4f3d4dcc7df8a96eff32d86de
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/esg_indicators/1726-pdf_blks.json
+        sha256: 9363dd520d3c803e3210f10122ad58f7b0559ced9420e70acacaa2bc6268c9b0
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/esg_indicators/1726-results.json
+        sha256: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/esg_indicators/1726-txt_blks.json
+        sha256: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/esg_indicators/filter_data.json
+        sha256: 15613ce9a6e7ddd69343ae6c851675ae4774507f7020da023f5a607216eb2f2f
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/fund_assets_begin/16-pdf_blks.json
+        sha256: 9d397cb91dd38e943d058486192466a67ad33d6b489457968c1bcf0362413a77
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/fund_assets_begin/16-results.json
+        sha256: d15537e08f70cb87e53ca6e54b9ff36f9429be2c8ec230618d59f46555b53c07
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/fund_assets_begin/16-txt_blks.json
+        sha256: ea1909f20c64033d5a98d90016798de7fab9f332ae403e894b6275a6a9f3121f
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/fund_assets_begin/filter_data.json
+        sha256: cf47648eac58271d8162a26202851498a7b449de8042ce81f82ab836b955d4ba
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/fund_assets_end/17-pdf_blks.json
+        sha256: a77d8e5e8f49b9c9268533df903060340a803cae2e5e10661d0d737152ccdfb3
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/fund_assets_end/17-results.json
+        sha256: c44153726234e937bf4b9fda3e00f2bf77d87878bea53267f1c98e08ff4cda35
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/fund_assets_end/17-txt_blks.json
+        sha256: dc54c86add39d22d37395a1fe6328925cd04d811574a66e62f1a1bdb44e1d932
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/fund_assets_end/filter_data.json
+        sha256: e6f45380cba8888d984aaf0ad62e5bb28f9fbb1f5019d811296b0a3af7915214
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/manco/3-pdf_blks.json
+        sha256: d82adb0f4bd55f1db7f945a86262989ecd641bf64c9936d3471e8f60380e9bfe
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/manco/3-results.json
+        sha256: 5e59394415bf99484086591df641e976593dea53fc2d19ba2ef86ff7494590a1
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/manco/3-txt_blks.json
+        sha256: 711f39ad999829ccd23e223083f4a4094650ac5eb31d66c1c28f807c55a43301
+      - path: tests/formats/ANIMA_SGR-IT24/1/pages/manco/filter_data.json
+        sha256: 8f871c8ba22864eee376f54937481a0228e699201db533ca2264e00c02f32f63
+      - path: tests/formats/ANIMA_SGR-IT24/4/pages/fund_assets_begin/10-pdf_blks.json
+        sha256: 71ed785e6c14a856a043e4412e99bc4dab4f092d843f73867cc98f09186be9b8
+      - path: tests/formats/ANIMA_SGR-IT24/4/pages/fund_assets_begin/10-results.json
+        sha256: c6ae6debfdc4b0f8c4f2f166d20f7e8161cfd1156d4fdf907660d6ea15f92216
+      - path: tests/formats/ANIMA_SGR-IT24/4/pages/fund_assets_begin/10-txt_blks.json
+        sha256: 1393577667a8f326a597031e067e179bdef3f9c06736ab725bcb8be270c44e61
+      - path: tests/formats/ANIMA_SGR-IT24/4/pages/fund_assets_begin/filter_data.json
+        sha256: b49aa64e44742184ad68628f2604f31e85c49861f897d5ed8e78f916a657dbfc
+      - path: tests/formats/ANIMA_SGR-IT24/4/pages/fund_assets_end/11-pdf_blks.json
+        sha256: 2d0ae4c3709cc13aff123412ce79bdb033938f4a1d5cbc9132e029d5c6f9e74c
+      - path: tests/formats/ANIMA_SGR-IT24/4/pages/fund_assets_end/11-results.json
+        sha256: cc2e86469f268f2d9dad89e6d76cd3f2f44cafc723bb2e2d7dfd82ed36e6373d
+      - path: tests/formats/ANIMA_SGR-IT24/4/pages/fund_assets_end/11-txt_blks.json
+        sha256: 01065675959d336e2d4bcb941d716d78855b4d2dcb85a5ee4b9edf865e2e8dad
+      - path: tests/formats/ANIMA_SGR-IT24/4/pages/fund_assets_end/filter_data.json
+        sha256: 22ecf50495fdadfd1d2317d8f3c9902a143da750715dc307ed858cc06b01237e
+      - path: tests/formats/ANIMA_SICAV-EN24/pages/manco/5-pdf_blks.json
+        sha256: a782d11c5e872cd2861fbc5cd5fdf9a3942b3a4b2f1bdb54feae60a4ac7b2fde
+      - path: tests/formats/ANIMA_SICAV-EN24/pages/manco/5-results.json
+        sha256: 48df954948a002f5b789d6c9b45e5a471570e9661eeeffbf98e3c88bbcc8dbda
+      - path: tests/formats/ANIMA_SICAV-EN24/pages/manco/5-txt_blks.json
+        sha256: 8b6ff3dbe45903cde54cd04cbbfcebb659db501986a1a3a996d6b94fa66e1248
+      - path: tests/formats/UBS-EN23/pages/esg_indicators/140-pdf_blks.json
+        sha256: 11afa442e676f899475a8c64cb09b726d4e32a348a66bb922e5834592ffd7a55
+      - path: tests/formats/UBS-EN23/pages/esg_indicators/140-results.json
+        sha256: 320c9526ee9b879a014e009c9a12fe1b994fa8117d9195aa3dda1e361903421d
+      - path: tests/formats/UBS-EN23/pages/esg_indicators/140-txt_blks.json
+        sha256: 78901b250e2bed2e9b7506e1e194eb77e262ce3a5f5a0d92919192488c8051bc
+      - path: tests/formats/UBS-EN23/pages/esg_indicators/filter_data.json
+        sha256: fe009f58c5b0435a390434932f7413c2769ba3d46c70039855d16a9919fee6b2
+      - path: tests/formats/UBS-EN23/pages/fund_assets/16-pdf_blks.json
+        sha256: 5ac2b42b50f5452ab497dba456983396ea304272d4175ae1d3305cff3f410382
+      - path: tests/formats/UBS-EN23/pages/fund_assets/16-results.json
+        sha256: 7b8ebaaf72a421c633bccc4d66dd10248ccd4602605aac9312edbc0408d80c2e
+      - path: tests/formats/UBS-EN23/pages/fund_assets/16-txt_blks.json
+        sha256: 1885f9704172bc6c8d4e42ada16444fc7ee0630729b4a9b3dd8df6693d44cd1b
+      - path: tests/formats/UBS-EN23/pages/fund_assets/filter_data.json
+        sha256: 16382427261daed4957c4e4783430d26fe081afaef3a422c3ad6f87ec70def91
+      - path: tests/formats/UBS-EN23/pages/fund_title/14-pdf_blks.json
+        sha256: 69c162bbc15b7fe0bf61e62e5dd4c3e2798ae3bf90408b02c35d24c3c583dd00
+      - path: tests/formats/UBS-EN23/pages/fund_title/14-results.json
+        sha256: cafa91c49ec97a90161a31db5fb9b7106b318858daf4ea2226b5845dd45d52f3
+      - path: tests/formats/UBS-EN23/pages/fund_title/14-txt_blks.json
+        sha256: 6b96a86640f602e75c35b84af77b2559183db877ea37d8d60b0945e2a83e2808
+      - path: tests/formats/UBS-EN23/pages/fund_title/filter_data.json
+        sha256: fe009f58c5b0435a390434932f7413c2769ba3d46c70039855d16a9919fee6b2
+      - path: tests/formats/UBS-EN23/pages/inv_managers_end/5-pdf_blks.json
+        sha256: b55e5e2841ddb2cd5128378e99e805d995e34731c9845dbbdc0ecf1eda05a4fb
+      - path: tests/formats/UBS-EN23/pages/inv_managers_end/5-results.json
+        sha256: a20faf4edde370d70767e55ad3008fe089bfeb04297ae4ebbeb48efbc2a5d098
+      - path: tests/formats/UBS-EN23/pages/inv_managers_end/5-txt_blks.json
+        sha256: 9a05a6199cefc8621cfacda97588c3284dc0c60892314c15ee3f5f3f67d9df89
+      - path: tests/formats/UBS-EN23/pages/inv_managers_end/filter_data.json
+        sha256: 548ff6f67c7e4fc146f092625b09bbb676becc19492739dd2242a24810c316b5
+      - path: tests/formats/UBS-EN23/pages/sfdr_classification/139-pdf_blks.json
+        sha256: 6611f30689f791de638ff8596afe4749972c26df014043b289054d72a32112aa
+      - path: tests/formats/UBS-EN23/pages/sfdr_classification/139-results.json
+        sha256: 1837175cc674ef758bc19013eb63b32ef9dbcc952647921eb9d1e624e7ea6580
+      - path: tests/formats/UBS-EN23/pages/sfdr_classification/139-txt_blks.json
+        sha256: 2b144417083cd302bc4549ea198f4a425b0a7ee2ed74a70180d5f9285d24e9bd
+      - path: tests/formats/UBS-EN23/pages/sfdr_classification/filter_data.json
+        sha256: 027545d8387bede5380f91aae6f4f62fa7fb73a18c1f43fbeb59fd9391c4ca1e
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/fund_assets_begin/12-pdf_blks.json
+        sha256: 08efabd95ddc773bb5569885fd2b2f2dbf83b687434dce73b6b9aa6b1c7064c3
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/fund_assets_begin/12-results.json
+        sha256: 5f5e9561e96f70b806af556094d413514fc92bc6e69ee6688aef3d383b286597
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/fund_assets_begin/12-txt_blks.json
+        sha256: 8b301d6bad1e1f4d48920c928d8a8e7fe7f99bd1c21d1c723b0fbc909a162e50
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/fund_assets_begin/filter_data.json
+        sha256: c13f62e3b2e22d1ec467759a3f4a5126d632c2763e56f64f438dce707721a1b9
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/fund_assets_end/13-pdf_blks.json
+        sha256: 831ad47a84c59b12e3bdbab2954f9f267e0b8664a5267c5481e5edc4010ca692
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/fund_assets_end/13-results.json
+        sha256: 947f86578249410aeba2be2fd9f1077bd8316009509396773348e05142c0db3b
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/fund_assets_end/13-txt_blks.json
+        sha256: df77e3c2410e004da22b07042c9f3624bf6d7c1385f54ba3d46ecec863a84ce1
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/fund_assets_end/filter_data.json
+        sha256: 9f83fca6c899a171f94626e77edfb1ee323db7a90c4af73f67363535c1a012c5
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/manco/38-pdf_blks.json
+        sha256: a7de8d29a55040c35bd385b626a49add553d0da1bf6ef27f2d8156666b015f82
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/manco/38-results.json
+        sha256: a7a24bf4e4ecbbf18204947cb8867d224e156656749b8e73c738ed0ae9b355c9
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/manco/38-txt_blks.json
+        sha256: df603cb282192159c2cc61a76321a1d76be645a1921a0716e0bf110eec7e4469
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/sfdr_classification/73-pdf_blks.json
+        sha256: 3362c82a38b92df46fca95f617a83923ab0eb2dd96253cdb479c1b1aa3bc6f54
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/sfdr_classification/73-results.json
+        sha256: 85622106f390a06cd8c7df8d6161b092cd0d1bda8641267552e1b9c1cc4cd028
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/sfdr_classification/73-txt_blks.json
+        sha256: e9b1831dac9c110527cd8b977d6273ad657f09c042e1f21c117409b14d748e45
+      - path: tests/formats/MEDIOLANUM-IT24.B/pages/sfdr_classification/filter_data.json
+        sha256: 84e6a745a3374c451543cfc22409bdaf5a150d294fcc335aaa476eaab84da2f1
 sign: |-
   -----BEGIN PGP SIGNATURE-----
 
-  iQGzBAABCgAdFiEECeUG3YZaZKNkufVWEP9oNtnjUgkFAmr8qicACgkQEP9oNtnj
-  Uglv6AwAq/7d1Ch5N24+/iRgnuMakaYrvvO+TRaj8/HKqAiEm49H9h+D+19ACwgm
-  +D5/dzFHdc18kvHtgPGC+YHipplAXxvLRUQcI855iTJxGpNEfuvdwv/sEbSm4JKu
-  YUREgF/qPLIWIZNDKHZtyJZbBgeLTNeXrYpQwQaupE86yPfD9bYJHLy5mNFDCk9Z
-  Xo0vW7JHIa33jYxPlu2ACqGnofzEoT9sCLer3eAv3BT8bQdepeaiIDW8usKXgusf
-  ZF/P+MX3VlAgBpdVz+ogivtJtbzaWwn577xMGj59xeIifV+utEa2VevP28cPLlz3
-  bhv9QlyD+YgFDJcnwlwZy75Gt8pVXAeG1VplJaIPYFs1kX/HIbEyz88dSpkX0iyV
-  xlUH4CZDZ59GEW352N+loTLVkPUVpslmEE/wlgbLb7mmpa9DsjIGPsnwNZCubyjJ
-  44j7x7OcaJTPFPHNRc6mZY0pogpx927M/q4k8JN7W/k0Q1SC+D5c9M4jDOuNijl/
-  yulYB+hW
-  =ZCF5
+  iQGzBAABCgAdFiEECeUG3YZaZKNkufVWEP9oNtnjUgkFAmsgIzkACgkQEP9oNtnj
+  UglJ/gwAuhkDqDoylvirnvwiUOeQMFzT2LEw0OYqHzbPYkU2CJ5pvNnVhy7IFuGH
+  wDDc0JSzxAVYIeC3qZo78n0dS5VyIgeJMaxV9ZK52WkwOmI/Op+VH9OXi3AuANSr
+  pi7x5oG+hsG+qGxUT8mbttuCEKuJD1AY5j0jxEpCqokpZ7qO+xCqEHTxeftM/4RH
+  iIVpd7c9iVs5ppVctRvVwTDIAykPhcG/iaKrK7iE2g56VG6E2nDlPqc/5qGwkb0d
+  MjZm2ccA1FEJmgJle2vuI9OxS4gpUffhYZ1VHv0U8fpFFN1hcnueIDi7MmQUc/nE
+  ORg/0dfV0+irXRaFCbctrW3XWIQs7CQVjJgp/eVBRV5b/oeawsNcz8tdLdTG9iDE
+  Mua18qU7h0PRCXS5qFqaMSvIWoWKASFM0F3aypAWLWte6LsuHSiDcbAYBleB+gaS
+  zSGHkFC6hXJVOm4C97XRTP1Me45l4IceqbDyrfi2XYf/nZoIpJbfv039terqi9LB
+  P2VeA/5e
+  =XsDg
   -----END PGP SIGNATURE-----

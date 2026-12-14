@@ -1,3 +1,16 @@
+"""EURIZON-EN23: the investment managers section (`INVESTMENT MANAGERS`).
+
+Why this is Python: the section is spread over several pages, and each page needs its own bounds —
+from the `INVESTMENT MANAGERS` subheading down on the first page, the whole page in the middle,
+from the top down to the auditor's subheading on the last, and both bounds when the section fits
+on one page. On every page the **role of a line is carried only by its font**, all at the same
+size: the manager's name in Frutiger Black, the sub-funds it manages in light italic, its address
+and tenure notes in light roman. The three are merged back in reading order, because what ties a
+manager to its sub-funds is that they are adjacent.
+
+The `text_filter` that reads these blocks is native (`semistructured` level).
+"""
+
 from freeports.utils.pdf_extract import pdflines_from_pagedict, PdfLineSelection
 from freeports.core import PdfBlock
 from freeports.standard_funcs.deserialize import (
@@ -13,6 +26,12 @@ logger = logging.getLogger(__name__)
 
 
 class TipiBlocco(Enum):
+    """The block types of the section, decided by the font of the line.
+
+    `INV` is a manager's name, `SUB` the statement of the sub-funds it manages, `NOTE` its address
+    or a tenure note. `MAN` and `ALT_INV` are no longer produced by any reader.
+    """
+
     INV = auto()
     MAN = auto()
     SUB = auto()
@@ -21,17 +40,17 @@ class TipiBlocco(Enum):
 
 
 def _blocks(lines, managers, funds, notes=None):
-    """I blocchi nell'ordine in cui la pagina li scrive: nome, righe secondarie, specificazione.
+    """The blocks in the order the page writes them: name, secondary lines, specification.
 
-    Le selezioni si fondono e si riordinano per ordinata perche' e' l'adiacenza a legare un
-    gestore ai suoi comparti: tenendo prima tutti i nomi e poi tutte le specificazioni, come
-    faceva la lettura scritta a mano, il legame lo ricostruirebbe la **posizione** nelle due liste,
-    che e' giusta finche' le due liste hanno la stessa lunghezza e sbagliata appena una voce non
-    porta la sua parentesi.
+    The selections are merged and re-sorted by ordinate because what binds a manager to its
+    sub-funds is adjacency: keeping all the names first and all the specifications after, as the
+    earlier hand-written reading did, the link would be rebuilt from the **position** in the two
+    lists, which is right as long as the two lists have the same length and wrong as soon as one
+    entry does not carry its parenthesis.
 
-    `notes` e' il tondo chiaro, cioe' l'indirizzo e la qualificazione temporale. Sono righe che
-    il lettore non deve scambiare per nomi, e portarle serve perche' una di esse dice che il
-    gestore **non e' piu' in carica** (p10: `(until 10th of May 2023)`).
+    `notes` is the light roman, that is the address and the tenure qualification. They are lines
+    the reader must not mistake for names, and they are carried because one of them says the
+    manager is **no longer in charge** (p10: `(until 10th of May 2023)`).
     """
     selected = [(line, TipiBlocco.INV.name) for line in managers.select(lines)]
     selected += [(line, TipiBlocco.SUB.name) for line in funds.select(lines)]
@@ -42,6 +61,10 @@ def _blocks(lines, managers, funds, notes=None):
 
 
 def pdf_extract_inv_managers_begin(page):
+    """The first page of the section: from the `INVESTMENT MANAGERS` subheading down.
+
+    When the section also ends on this page, the reading stops at the auditor's subheading.
+    """
 
     lines = pdflines_from_pagedict(page)
     condition_text = PdfLineSelection(
@@ -95,6 +118,7 @@ def pdf_extract_inv_managers_begin(page):
 
 
 def pdf_extract_inv_managers(page):
+    """A page in the middle of the section: all of its lines in the three body fonts."""
 
     lines = pdflines_from_pagedict(page)
 
@@ -106,6 +130,7 @@ def pdf_extract_inv_managers(page):
 
 
 def pdf_extract_inv_managers_end(page):
+    """The last page of the section: from the top down to the auditor's subheading."""
 
     lines = pdflines_from_pagedict(page)
     condition_text = PdfLineSelection(
@@ -126,26 +151,27 @@ def pdf_extract_inv_managers_end(page):
     return _blocks(lines, bold_text, fund_text, note_text)
 
 
-# La `manco` e' tutta configurazione: la banda fra i due titoli e il ritaglio del nome stanno in
-# `args/pdf_extract.yaml` e `args/text_filter.yaml`.
+# The management company is all configuration: the band between the two headings and the trimming
+# of the name live in `args/pdf_extract.yaml` and `args/text_filter.yaml`.
 
-# I tre `text_filter` dei gestori stanno nel livello `semistructured`. La specificazione sta
-# **sotto** il nome e la riconosce il tipo di blocco, non la parentesi; i marcatori si provano
-# nell'ordine, quindi il plurale per primo. La prima parentesi di p9 non ne porta nessuno — dice
-# *quando* Eurizon Capital S.A. e' subentrata, non *che cosa* gestisce — e per questo quel gestore
-# resta **senza comparti dichiarati**, cioe' quello a cui tocca il residuo.
+# The three managers' `text_filter`s live in the `semistructured` level. The specification sits
+# **below** the name and is recognised by the block type, not by the parenthesis; the markers are
+# tried in order, so the plural first. The first parenthesis on p9 carries none of them — it says
+# *when* Eurizon Capital S.A. took over, not *what* it manages — and that is why that manager is
+# left **with no declared sub-funds**, that is the one the remainder goes to.
 #
-# `retired` toglie il gestore uscente: p10 scrive `Eurizon Capital Asia Limited` e sotto `(until
-# 10th of May 2023)`, e la sua parentesi rivendica `Eurizon Fund - Equity China A` e `Eurizon Fund -
-# Asian Equity Opportunities`; p9 dice degli stessi due comparti che *are managed by Eurizon Capital
-# S.A. as from 10 May 2023*. Si estrae chi e' in carica alla chiusura, come per la societa' di
-# gestione: la dichiarazione uscente non esce, e i suoi due comparti tornano nel residuo.
+# `retired` drops the outgoing manager: p10 writes `Eurizon Capital Asia Limited` and below it
+# `(until 10th of May 2023)`, and its parenthesis claims `Eurizon Fund - Equity China A` and
+# `Eurizon Fund - Asian Equity Opportunities`; p9 says of the same two sub-funds that they *are
+# managed by Eurizon Capital S.A. as from 10 May 2023*. What is extracted is whoever is in charge
+# at the closing date, as for the management company: the outgoing statement does not come out,
+# and its two sub-funds go back to the remainder.
 #
-# p9 e' la sola che chiude il conto, e lo schedule la processa **per ultima**: le righe si accumulano
-# in uno step e il flag lo chiude *dopo* averle incluse, quindi `inv_managers_end` e `inv_managers`
-# stanno nello step prima e `inv_managers_begin` da sola in quello dopo. Non e' un capriccio: il
-# gestore che prende il residuo e' dichiarato li', e il residuo si sa solo quando tutte le altre
-# pagine hanno rivendicato il loro.
+# p9 is the only page that closes the count, and the schedule processes it **last**: rows build
+# up within a step and the flag closes it *after* including them, so `inv_managers_end` and
+# `inv_managers` are in the step before and `inv_managers_begin` alone in the step after. This is
+# not a whim: the manager that takes the remainder is declared there, and the remainder is known
+# only once every other page has claimed its own.
 deserialize_inv_managers = DeserializerInvestmentsManagerStandard()
 
 deserialize_fund = DeserializerFundStandard()

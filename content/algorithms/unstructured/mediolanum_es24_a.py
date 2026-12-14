@@ -1,15 +1,25 @@
-"""MEDIOLANUM-ES24.A: gli investimenti, i gestori delegati, e il prospetto patrimoniale.
+"""MEDIOLANUM-ES24.A: the page classes, the management company and the investment managers.
 
-`FA-6` sta a p18, p26 e p33 — una per comparto — e **non** a p16, che è il prospetto
-`COMBINADO` dell'intero fondo. `R7` vuole i prospetti per comparto, e il combinato è la loro
-somma: estrarlo vorrebbe dire scrivere una riga che non corrisponde a nessun comparto e che, se
-letta insieme alle altre, conta i patrimoni due volte. Le due pagine si distinguono per la riga
-sotto il titolo: sul combinato c'è `COMBINADO`, sulle altre il nome del comparto.
+Why this is Python:
 
-I tre totali stanno **sulla riga dell'etichetta** (`TOTAL ACTIVO`, `TOTAL PASIVOS`, `TOTAL
-PATRIMONIO NETO`) e l'equazione torna. La data invece è scritta in spagnolo — `31 de diciembre de
-2024` — e il motore i mesi spagnoli non li conosce: il convertitore è tre righe e sta qui, che è
-il posto di una cosa che vale per questo formato e per nessun altro.
+* **the format classifies its own pages**. Its investments class is recognised by the font of a
+  column heading that no table names — whatever font the line `n de la cartera` is written in —
+  and writing the classes into `page_classify/args.csv` would switch on the default classifier as
+  well, so every page would come out classified twice;
+* **the investment managers section** starts under its heading at the bottom of the left column
+  and continues at the top of the right column down to `Administrador Fiduciario`; inside it a
+  manager's name and its sub-fund in brackets alternate line by line, decorated with tenure dates
+  (`(desde el …)`, `(hasta el …)`) that are not part of either name.
+
+The statement of net assets is at p18, p26 and p33 — one per sub-fund — and **not** at p16, which
+is the `COMBINADO` statement of the whole fund. Statements are extracted per sub-fund, and the
+combined one is their sum: extracting it would write a row that matches no sub-fund and that,
+read together with the others, counts the assets twice. The two pages are told apart by the line
+under the title: `COMBINADO` on the combined one, the sub-fund's name on the others.
+
+The three totals sit **on the label's line** (`TOTAL ACTIVO`, `TOTAL PASIVOS`, `TOTAL PATRIMONIO
+NETO`) and the equation balances. The date is written in Spanish — `31 de diciembre de 2024` — and
+is read by the engine's `es_month` date cast.
 """
 
 from freeports.core import PdfBlock
@@ -34,15 +44,19 @@ from freeports.output import Fund
 from freeports.core import Pipeline
 import re
 
-# Le due selezioni che il **classificatore** di questo formato usa ancora. Il carattere non e'
-# scritto da nessuna parte: e' quello della testata della colonna, e `font_of` e' quel *quello*.
-# Il portafoglio diceva le stesse tre cose e adesso le dice in `args/pdf_extract.yaml`, dove
-# `font_of` e' una chiave della mappa.
+# The two selections this format's **classifier** still uses. The font is not written anywhere: it
+# is the one of the column heading, and `font_of` is that *the one*. The portfolio said the same
+# three things and now says them in `args/pdf_extract.yaml`, where `font_of` is a key of the map.
 h_font = PdfLineSelection.font_of(PdfLineSelection.text("n de la cartera"))
 curr_set = PdfLineSelection(font_size=(8.9, 9.1), text="(expresado en") & h_font
 
 
 def pdf_extract_inv_managers(page):
+    """The lines of the `Gestores Delegados de Inversiones` section, one block each.
+
+    The section starts under its heading in the left column and continues at the top of the right
+    column down to `Administrador Fiduciario`; the left column is read first.
+    """
     lines = pdflines_from_pagedict(page)
     top = (
         PdfLineSelection.text("Gestores Delegados de Inversiones")
@@ -71,6 +85,12 @@ fund_regex = re.compile("\\((.*)\\)")
 
 
 def text_filter_inv_managers(pdf_blks, filter_data):
+    """The managers with their sub-funds, and the management company with those left over.
+
+    The lines alternate: the manager's name, then its sub-fund in brackets. Asterisks and the tenure
+    dates `(desde el …)` / `(hasta el …)` are removed first. The sub-funds no manager took go to the
+    management company.
+    """
     funds = set(
         map(
             lambda x: MatchFund(x.name),
@@ -115,31 +135,30 @@ deserialize_inv_managers = DeserializerInvestmentsManagerStandard()
 
 
 # ----------------------------------------------------------------------------------------------
-# Il prospetto patrimoniale, uno per comparto (`FA-6`)
+# The statement of net assets, one per sub-fund
 # ----------------------------------------------------------------------------------------------
 
-# Il prospetto patrimoniale e' **tutto configurazione**: `fund` + `currency` + quattro
-# `labelled_value` nel `pdf_extract`, `labelled_assets` nel `text_filter` e `assets` nel
-# `deserialize`. Il titolo del comparto, la testata della colonna e le tre etichette dei totali
-# stanno nei commenti di `args/pdf_extract.yaml`.
+# The statement is **all configuration**: `fund` + `currency` + four `labelled_value` in the
+# `pdf_extract`, `labelled_assets` in the `text_filter` and `assets` in the `deserialize`. The
+# sub-fund's title, the column heading and the three total labels are explained in the comments of
+# `args/pdf_extract.yaml`.
 #
-# Qui resta `assets_statement_set`, che serve al **classificatore** di questa stessa pagina.
+# What stays here is `assets_statement_set`, which this same page's **classifier** needs.
 assets_statement_set = PdfLineSelection.text("Estado del patrimonio neto")
 
-# Il titolo del comparto, sotto quello del prospetto. Sul combinato al suo posto c'è `COMBINADO`,
-# e il trattino è ciò che li distingue senza doverlo dire per nome. Lo usa il classificatore.
+# The sub-fund's title, under the statement's. On the combined statement `COMBINADO` stands in its
+# place, and the dash is what tells them apart without naming it. The classifier uses it.
 subfund_set = PdfLineSelection(font_size=(11.9, 12.1)) & PdfLineSelection.text(
     "^GAMAX FUNDS - "
 )
 
-# Il `text_filter` e il `deserialize` del prospetto sono del motore: `labelled_assets` riunisce i
-# blocchi nudi che gli `A1` qui sotto lasciano e filtra sui comparti d'interesse, e `assets`
-# costruisce la riga. Il prospetto sta su **una** pagina sola, quindi niente promesse.
+# The statement's `text_filter` and `deserialize` are the engine's: `labelled_assets` gathers the
+# bare blocks the `labelled_value` pipes leave and filters on the sub-funds of interest, and
+# `assets` builds the row. The statement sits on **one** page, so there are no promises.
 #
-# La data — `31 de diciembre de 2024`, il solo modo in cui questo formato la scrive — era una
-# funzione di quindici righe qui dentro ed e' adesso la cella `date_cast: es_month`: il mese in
-# parole e' la logica di un **tipo di dato**, non la forma di questo documento, e il motore ne
-# aveva gia' tre lingue.
+# The date — `31 de diciembre de 2024`, the only way this format writes it — was a fifteen-line
+# function in here and is now the cell `date_cast: es_month`: a month in words is the logic of a
+# **data type**, not the shape of this document, and the engine already knew three languages.
 
 
 pipelines = {
@@ -161,12 +180,12 @@ pipelines = {
                 ],
                 page_class="manco",
             ),
-            # Il formato classifica da sé, quindi la classe nuova si aggiunge **qui** e non in
-            # `page_classify/args.csv`: scrivendocela si accenderebbe anche il classificatore
-            # predefinito, e ogni pagina uscirebbe classificata due volte.
+            # The format classifies its own pages, so a new class is added **here** and not in
+            # `page_classify/args.csv`: writing it there would switch on the default classifier
+            # as well, and every page would come out classified twice.
             #
-            # Le due condizioni insieme escludono il combinato: il titolo del prospetto c'è su
-            # tutt'e due, il nome del comparto solo sulle pagine che ne hanno uno.
+            # The two conditions together exclude the combined statement: the statement's title
+            # is on both, the sub-fund's name only on the pages that have one.
             PdfExtractPageClassifyStandard(
                 header=[assets_statement_set, subfund_set],
                 page_class="fund_assets",

@@ -1,4 +1,16 @@
-"""ANIMA_EN23 format submodule"""
+"""ANIMA-EN23: the holdings and the sub-fund conversions.
+
+Why the holdings are Python: a page may carry several tables, each introduced by a bold heading in
+the left margin, and the holdings are the band from the `Holdings` heading down to **whichever
+heading comes next** in that list (or to the bottom of the page when `Holdings` is the last). The
+currency, in turn, is not at a fixed place: it is read in a small area computed from the box of the
+`Fair Value` column heading, with fixed offsets below it.
+
+The conversions are sentences `<old> was automatically converted into <new> on <date>`, found by
+the native `grouped_lines` reader; their `text_filter` is still a regular expression here. It
+predates the engine's `renaming` algorithm, whose `sentence` form could read them, and is a
+candidate for promotion.
+"""
 
 import logging as log
 from typing import List, TypeAlias
@@ -102,6 +114,10 @@ merge_regex = re.compile(
 
 
 def text_filter_merges(pdf_blks, filter_data):
+    """The conversions `<old> was automatically converted into <new> on <date>`, one per block.
+
+    A conversion is kept when the new sub-fund is one of the document's.
+    """
     funds = set(
         map(
             lambda x: MatchFund(name=x.name),
@@ -130,6 +146,7 @@ def text_filter_merges(pdf_blks, filter_data):
 
 
 def deserialize_merges(txt_blk):
+    """The merger, its date written in English."""
     md = {**txt_blk.metadata}
     return FundMerge(
         old_name=md["old_name"],

@@ -1,3 +1,13 @@
+"""MEDIOLANUM-IT24.A: the sustainability-indicator table of the SFDR annex.
+
+Why this is Python: the table has no heading of its own to hang from. Its top is the line `per il`
+that sits beside the quarter heading `4° T.` in the section `…stata la prestazione degli
+indicatori di sostenibilità`, found through a window moved from that heading, and its left edge is
+a fixed abscissa; it ends at `rispetto ai periodi precedenti`. The columns are found on each page,
+the key is the first and the value the second. The sub-fund is the page's `Nome del prodotto:`
+line, which carries a tail `(… Comparto …), …` that is not part of the name.
+"""
+
 from freeports.utils.pdf_extract import (
     pdflines_from_pagedict,
     PdfLineSelection,
@@ -13,6 +23,11 @@ import re
 
 
 def pdf_extract(page):
+    """The indicator table, with the product name.
+
+    The block carries the `indicator → value` map in its metadata and the `Nome del prodotto:` line
+    as its content.
+    """
     lines = pdflines_from_pagedict(page)
     right_section = PdfLineSelection.area_from_bounds(
         0.0,
@@ -77,6 +92,10 @@ prefix = "Nome del prodotto: "
 
 @investment_fund_filter_data
 def text_filter(pdf_blks, filter_funds):
+    """One block per indicator, when the product is one of the sub-funds the holdings name.
+
+    The name loses the prefix `Nome del prodotto:` and the tail `(… Comparto …), …`.
+    """
     if len(pdf_blks) == 0:
         return []
     blk = next(iter(pdf_blks))
@@ -94,6 +113,7 @@ def text_filter(pdf_blks, filter_funds):
 
 
 def deserialize(txt_blk):
+    """The indicator, its sub-fund given by name."""
     return FundEsgIndicator(
         name=txt_blk.metadata["index"],
         value=txt_blk.content,

@@ -1,3 +1,10 @@
+"""MEDIOLANUM-EN24: the management company and the investment managers.
+
+The whole reading belongs to the `mediolanum_24` template, shared with MEDIOLANUM-IT24.A: what
+changes here are only the two texts that open and close the section in this document,
+`DELEGATE INV…` and `TRUSTEE`. Why the template is Python is explained in its own docstring.
+"""
+
 from freeports.core import Pipeline
 import mediolanum_24
 

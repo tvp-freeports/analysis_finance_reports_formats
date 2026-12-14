@@ -1,3 +1,9 @@
+"""MEDIOLANUM-IT24.A: the investment managers and the sustainability indicators.
+
+The managers are read by the `mediolanum_24` template, shared with MEDIOLANUM-EN24, with the
+texts that open and close the section in this document; the indicators are in `esg_indicators`.
+"""
+
 import mediolanum_24
 from freeports.core import Pipeline
 

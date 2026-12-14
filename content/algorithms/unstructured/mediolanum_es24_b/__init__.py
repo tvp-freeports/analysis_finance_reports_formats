@@ -1,21 +1,27 @@
-"""MEDIOLANUM-ES24.B — il rapporto spagnolo, che arriva in **due file**.
+"""MEDIOLANUM-ES24.B — the Spanish report, which comes in **two files**.
 
-Il documento principale nomina il comparto in copertina ed elenca i suoi investimenti; l'**annesso**
-porta il modulo periodico SFDR e sta in `annex.py`. I due si passano **nello stesso job**, perché è
-un rapporto solo:
+The main document names its sub-fund on the cover and lists its holdings; the **annex** carries the
+SFDR periodic disclosure and lives in `annex.py`. Both are passed **in the same job**, because they
+are a single report:
 
 ```console
-$ freeports -f MEDIOLANUM-ES24.B -i rapporto.pdf -i annesso.pdf …
+$ freeports -f MEDIOLANUM-ES24.B -i report.pdf -i annex.pdf …
 ```
 
-Fino al 2026-09-26 l'annesso era un formato a parte, `MEDIOLANUM-ES24.Bax`, e in quella forma non
-poteva funzionare: un job ha **un** formato, quindi l'annesso e il documento a cui appartiene non
-potevano nemmeno stare nella stessa corsa, e il confronto fra i loro comparti non aveva dove
-avvenire. `R30` è la fusione, e il commento sul prezzo che ha sta in `annex.py`.
+Why this is Python: the whole document belongs to **one sub-fund, named only on the cover**, in a
+fixed band under the title. Every other page — the holdings above all — takes its sub-fund from
+there, through a promise under the document-wide key `title document`; the holdings' own pipe
+emits that promise as its fund block. The holdings' amounts are also printed in thousands, and the
+deserializer scales them back (`market_value × 1000`).
 
-# La società di gestione, che la copertina dichiara accanto al comparto (`C08`)
+Until 2026-09-26 the annex was a separate format, `MEDIOLANUM-ES24.Bax`, and in that shape it could
+not work: a job has **one** format, so the annex and the document it belongs to could not even be in
+the same run, and the comparison between their sub-funds had nowhere to happen. Merging the two
+into one format is the fix, and the comment on what it costs is in `annex.py`.
 
-La prima pagina mette le etichette in grassetto da 7,85 e i valori in tondo **sulla stessa riga**:
+# The management company, which the cover declares next to the sub-fund
+
+The first page puts the labels in 7.85 bold and the values in roman **on the same line**:
 
 ```
 Gestora:        MEDIOLANUM GESTION, S.G.I.I.C., S.A.
@@ -23,17 +29,16 @@ Grupo Gestora:  MEDIOLANUM
 Auditor:        PRICE WATERHOUSE COOPERS AUDITORES S.L.
 ```
 
-L'ancora è `^Gestora:` e non `Gestora:`, perché `Grupo Gestora:` contiene la stessa parola e la
-riga che apre è un'altra.
+The anchor is `^Gestora:` and not `Gestora:`, because `Grupo Gestora:` contains the same word and
+the line it opens is another one.
 
-**Si legge nella pipeline della copertina, non in una classe sua**, e la ragione è doppia. La
-geometrica: `cover` è la classe di pagina 1 — la sua intestazione la riconosce da `Grupo Gestora:`
-e `Registro CNMV:` — e una pagina che corrispondesse a due classi non verrebbe assegnata a nessuna
-delle due, perdendo tutt'e due le letture. E quella dello scadenzario: il blocco della società di
-gestione porta i comparti che il job ha visto (`R26`), e `cover` corre **prima** degli
-investimenti, quindi di comparti visti non ce ne sarebbero. Non serve spostare niente, perché è la
-copertina stessa a dichiarare il comparto: la società di gestione esce con quello, letto sulla sua
-stessa pagina.
+**It is read in the cover's pipeline, not in a class of its own**, for two reasons. The geometric
+one: `cover` is the class of page 1 — its classifier recognises it from `Grupo Gestora:` and
+`Registro CNMV:` — and a page matching two classes would be assigned to neither, losing both
+readings. And the schedule's: the management company's block carries the sub-funds the job has
+seen, and `cover` runs **before** the holdings, so there would be no sub-funds seen yet. Nothing
+needs to move, because the cover itself declares the sub-fund: the management company comes out
+with that one, read on its own page.
 """
 
 from typing import List, Optional, Any
@@ -87,14 +92,15 @@ class FirstPageTextBlockType(Enum):
 
 
 def pdf_extract_first_page(dict_root) -> List[PdfBlock]:
+    """The sub-fund's name written on the cover, in the fixed band under the title."""
     lines = pdflines_from_pagedict(dict_root)
     sl = PdfLineSelection.area(0, 88, 1e6, 102).select(lines)[0]
     subfund = sl.text.strip().upper()
     return [PdfBlock(PdfBlockType.RELEVANT_BLOCK.name, {"subfund": subfund}, sl.text)]
 
 
-# `C08`. L'etichetta e il valore stanno sulla stessa riga, quindi `RIGHT`: fra la fine
-# dell'etichetta (112,8) e l'inizio del nome (140,7) ci sono ventott'otto punti di spazio.
+# The label and the value are on the same line, hence `RIGHT`: between the end of the label
+# (112.8) and the start of the name (140.7) there are twenty-eight points of space.
 pdf_extract_manco = PdfExtractLabelledValueStandard(
     PdfLineSelection(font="helvetica-bold", font_size=(7.5, 8.2), text="^Gestora:"),
     ResultStandardExtraction.MANAGEMENT_COMPANY.name,
@@ -106,7 +112,7 @@ pdf_extract_manco = PdfExtractLabelledValueStandard(
 def text_filter_first_page(
     pdf_blocks: List[PdfBlock], targets: List[str]
 ) -> List[TextBlock]:
-    """Il comparto della copertina, e la società di gestione che la stessa pagina dichiara."""
+    """The cover's sub-fund, and the management company the same page declares."""
     subfunds = [
         blk for blk in pdf_blocks if blk.type_block == PdfBlockType.RELEVANT_BLOCK.name
     ]
@@ -125,25 +131,26 @@ def text_filter_first_page(
             continue
         name = str(blk.content).strip()
         if name:
-            # Il comparto è quello che questa pagina ha appena letto: `R26` vuole la società di
-            # gestione su tutti i comparti del documento, e questo rapporto ne ha uno.
+            # The sub-fund is the one this page has just read: the management company is
+            # assigned every sub-fund of the document, and this report has one.
             blocks.append(
                 StandardManagmentCompanyTextBlock.from_name(name, [MatchFund(subfund)])
             )
     return blocks
 
 
-# I due deserializzatori della copertina guardano **solo** il blocco del comparto: da quando la
-# stessa pipeline legge anche la societa' di gestione, i blocchi che arrivano sono di due tipi, e
-# un deserializzatore che li prendesse tutti cercherebbe `subfund` dove non c'e'.
+# The cover's two deserializers look **only** at the sub-fund block: since the same pipeline also
+# reads the management company, the blocks arriving are of two types, and a deserializer taking
+# them all would look for `subfund` where there is none.
 @deserialize_block_types(FirstPageTextBlockType.SUBFUND.name)
 def deserialize_first_page(txt_blk: Optional[TextBlock]) -> Optional[Any]:
+    """The cover's sub-fund, kept under the promise `title document` that the holdings read."""
     return {"title document": txt_blk.metadata["subfund"]}
 
 
 @deserialize_block_types(FirstPageTextBlockType.SUBFUND.name)
 def deserialize_subfund(txt_blk: Optional[TextBlock]) -> Optional[Any]:
-    """Il comparto che la copertina dichiara, che e' anche quello degli investimenti."""
+    """The sub-fund the cover declares, which is also the holdings' sub-fund."""
     return Fund(name=txt_blk.metadata["subfund"])
 
 
@@ -210,9 +217,9 @@ pipelines = {
             DeserializerInvestmentsManagerFromManco(),
         ),
     ),
-    # L'annesso, che nello scadenzario sta in uno step **dopo** la copertina: il fondo lo dichiara
-    # lei, e `funds_from="declared"` è ciò che va a leggerlo: i fondi degli investimenti, il
-    # predefinito, su questo formato sono un campo ancora promesso.
+    # The annex, which the schedule places in a step **after** the cover: the cover declares the
+    # fund, and `funds_from="declared"` is what reads it — the holdings' funds, the default, are
+    # still a promised field in this format.
     "sfdr_classification": sfdr.SPANISH.pipeline(
         product_pipes=(annex.pdf_extract_product,),
         product_prefix=[],

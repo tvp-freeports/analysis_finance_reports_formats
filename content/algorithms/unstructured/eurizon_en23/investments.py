@@ -177,14 +177,19 @@ def _partition(bands, lines):
 
 
 def pdf_extract(page):
+    """The holdings of the page, tabularised against column bands read off the page itself.
+
+    The bands come from `column_bands`; only the name column may wrap. A page without body lines gives
+    no block.
+    """
     lines = _body_lines(page)
     if not lines:
         return []
 
-    # Solo la colonna dei nomi puo' rompersi su piu' righe: le altre portano numeri, e un numero
-    # non va a capo. Dirlo per colonna e' necessario perche' qui le colonne sono **dichiarate** —
-    # con un `TableConfig` esplicito il `collapse` non puo' dedurlo dalla colonna dei nomi, come fa
-    # dove le colonne le trova lui.
+    # Only the name column may break over several lines: the others carry numbers, and a number
+    # does not wrap. Saying it per column is necessary because here the columns are **declared** —
+    # with an explicit `TableConfig` the `collapse` cannot infer it from the name column, as it
+    # does where it finds the columns itself.
     config = TableConfig(
         cols=[
             ColumnConfig(
@@ -211,22 +216,22 @@ def pdf_extract(page):
 
 
 _NAME_COLUMN = 1
-"""L'indice della colonna dei nomi: a sinistra ci sono le quantita'.
+"""The index of the name column: the quantities are to its left.
 
-Misurato sulle fixture di pagina, che portano la quantita' in colonna 0 e il nome in colonna 1 —
-ed e' anche quello che dicono le celle del livello strutturato, dove `Quantity` sta a `-1` dal nome.
+Measured on the page fixtures, which carry the quantity in column 0 and the name in column 1 — and
+it is also what the cells of the structured level say, where `Quantity` sits at `-1` from the name.
 """
 
 
 def _cells(lines, coordinates):
-    """Un blocco per **cella**, col testo delle righe che il `collapse` ha messo nella stessa.
+    """One block per **cell**, with the text of the lines the `collapse` put in it.
 
-    E' lo stesso lavoro che fa `PdfExtractInvestmentsStandard` quando la cella `Collapse` c'e': le
-    righe di una cella si concatenano **senza niente in mezzo**, perche' il generatore lascia lo
-    spazio in fondo al primo pezzo quando rompe su una parola e non lo lascia quando rompe dentro una
-    parola. E le righe si rinumerano contigue da zero, perche' una corsa che collassa sulla sua
-    ultima riga lascia la prima senza nessuna cella, e chi legge questi metadati conta le righe che
-    trova.
+    It is the same work `PdfExtractInvestmentsStandard` does when the `Collapse` cell is set: the
+    lines of a cell are joined **with nothing in between**, because the PDF producer leaves the space
+    at the end of the first piece when it breaks on a word and leaves none when it breaks inside a
+    word. And the rows are renumbered contiguously from zero, because a run that collapses onto its
+    last row leaves the first without any cell, and whoever reads this metadata counts the rows it
+    finds.
     """
     cells = {}
     for line, (row, col) in zip(lines, coordinates):

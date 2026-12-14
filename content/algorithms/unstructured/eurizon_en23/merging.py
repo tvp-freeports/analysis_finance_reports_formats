@@ -1,3 +1,26 @@
+"""EURIZON-EN23: the mergers and renamings among the events of the period.
+
+Why the mergers are Python: each merger table is introduced by `The following Sub-Funds have been
+merged on <date>:` and pairs the absorbed sub-fund (first column) with the absorbing one (fifth
+column), but **the two name columns wrap independently**: a long name breaks over two or three
+lines in one column while its partner fits on one line in the other, and which of the two is the
+better-divided one changes from table to table. The rows are rebuilt by taking the column that
+groups cleanly and attaching to each of its names the lines of the other column that fall within
+its height (`create_text_from_table`).
+
+A table may also **continue on the next page** without repeating the sentence that dates it. The
+date of that tail arrives as a promise keyed by the previous page's printed number
+(`date-merging-endpage-<n>`), which `text_filter_last_date` keeps from the last sentence of the
+page before. Some pages are known not to hold such a tail — the page opening the events chapter,
+and the investment-policy amendments — and are skipped.
+
+The renamings are a sentence of prose, `The Sub-Fund <old> was renamed <new> on <date>`, read by
+`pdf_extract_renaming` and `text_filter_renaming`. They live here because they produce the same
+block shape as the mergers and share their `deserialize`; the sentence itself is nothing the
+engine's `renaming` algorithm could not read with its `sentence` form, which came later, so this
+part is a candidate for promotion.
+"""
+
 from freeports.utils.pdf_extract import PdfLineSelection, pdflines_from_pagedict
 from freeports.interfaces.pdf_blks import OnePdfBlockType
 from freeports.interfaces.text_blks import OneTextBlockType
@@ -11,17 +34,25 @@ from enum import Enum, auto
 
 
 class TypeBlock(Enum):
+    """`RENAME_ENTRY` is one merger table; `LAST_DATE` the date of the page's last one, for the next page."""
     LAST_DATE = auto()
     RENAME_ENTRY = auto()
 
 
 def create_text_from_table(well_divided, not_divided, groups):
+    """The names of the two columns, row by row, when only one of them wraps legibly.
+
+    `well_divided` is the column whose lines group cleanly (`groups` says which name each line belongs
+    to); `not_divided` is the other one, consumed in order: to each name of the first column are
+    attached the lines of the second whose centre falls within its height, measured symmetrically
+    from the name's centre. Returns the two lists of texts, in the same order.
+    """
     text_well_divided = []
     text_not_divided = []
     for g in sorted(set(groups)):
         group_g = sorted(
             [w for w, gg in zip(well_divided, groups) if gg == g],
-            key=lambda l: l.bbox[1],
+            key=lambda line: line.bbox[1],
         )
         text_well_divided.append(" ".join((g.text for g in group_g)))
         y0 = group_g[0].bbox[1]
@@ -44,6 +75,13 @@ def create_text_from_table(well_divided, not_divided, groups):
 
 
 def pdf_extract(page):
+    """The merger tables of the page, one per opening sentence, plus the one continuing from before.
+
+    The part at the top of the page, before the first sentence, is the tail of a table started on the
+    previous page — unless the page opens the events chapter or the investment-policy amendments — and
+    its date is a promise. When the page has at least one sentence of its own, the last one is also
+    left in a `LAST_DATE` block for the page that follows.
+    """
     lines = pdflines_from_pagedict(page)
     opening_statements = PdfLineSelection.text(
         "The following Sub-Funds have been merged on"
@@ -97,8 +135,8 @@ def pdf_extract(page):
         # Blank lines carry no name.  They are the indentation of the bullet lists that a
         # subsequent-events page carries when it has no merger table at all, and taken as names
         # they make an empty page look like a table of three old names against one new one.
-        old_names = [l for l, c in zip(table, cols) if c == 0 and l.text.strip()]
-        new_names = [l for l, c in zip(table, cols) if c == 4 and l.text.strip()]
+        old_names = [line for line, c in zip(table, cols) if c == 0 and line.text.strip()]
+        new_names = [line for line, c in zip(table, cols) if c == 4 and line.text.strip()]
         if i == -1 and len(new_names) == 0:
             return []
         threshold = 17
@@ -149,6 +187,7 @@ merging_regex = re.compile("The following Sub-Funds have been merged on (.+):")
 
 
 def text_filter(pdf_blks, filter_data):
+    """One merger per pair of names, when the absorbing name is a sub-fund of the document."""
     funds = set(
         map(
             lambda x: MatchFund(name=x.name),
@@ -180,6 +219,7 @@ def text_filter(pdf_blks, filter_data):
 
 
 def text_filter_last_date(pdf_blks, filter_data):
+    """The date of the page's last merger sentence, with the page number it is promised under."""
     try:
         blk = next(filter(lambda x: x.type_block == TypeBlock.LAST_DATE.name, pdf_blks))
     except StopIteration:
@@ -196,6 +236,7 @@ def text_filter_last_date(pdf_blks, filter_data):
 
 
 def pdf_extract_renaming(page):
+    """The text between the events heading and the `Merging Sub-Fund` table, as one block."""
     lines = pdflines_from_pagedict(page)
     selected = (
         PdfLineSelection.area_from_bounds(
@@ -217,6 +258,7 @@ renaming_regex = re.compile(
 
 
 def text_filter_renaming(pdf_blks, filter_data):
+    """The renaming written in the prose, when the new name is a sub-fund of the document."""
     if len(pdf_blks) == 0:
         return []
     funds = set(
@@ -244,6 +286,7 @@ def text_filter_renaming(pdf_blks, filter_data):
 
 @deserialize_block_type(TypeBlock.RENAME_ENTRY.name)
 def deserialize(txt_blk):
+    """The renaming; its date is a promise when the table continues from the previous page."""
     md = {**txt_blk.metadata}
     return FundRename(
         old_name=md["old_name"],
@@ -256,5 +299,6 @@ def deserialize(txt_blk):
 
 @deserialize_block_type(TypeBlock.LAST_DATE.name)
 def deserialize_last_date(txt_blk):
+    """The date that keeps the next page's promise."""
     n_page = txt_blk.metadata["n_page"]
     return {f"date-merging-endpage-{n_page}": to_date_with_en_month(txt_blk.content)}

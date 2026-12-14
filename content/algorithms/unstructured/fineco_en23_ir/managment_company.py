@@ -1,4 +1,11 @@
-"""Custom pdf filter for FINECO-EN23[IR] format"""
+"""FINECO-EN23@IR: the management company, from the `Directors and Other Information` page.
+
+Why the `pdf_extract` is Python: the page is a column of bold section headings down the left
+margin with each section's text beside it, and the management company's section (`Manager`) ends
+at whichever heading comes next — `Investment Manager & Investment Advisor` in the FAM Series
+reports, `Distributor` in the FAM Evolution ones. Its lower bound is therefore read from the
+layout, as the first heading below `Manager`, rather than from a heading known in advance.
+"""
 
 from freeports.standard_funcs.pdf_extract import PdfExtractManagmentCompanyStandard
 from freeports.utils.pdf_extract import PdfLineSelection, pdflines_from_pagedict
@@ -11,6 +18,7 @@ from enum import Enum, auto
 
 
 class BlockType(Enum):
+    """No reader produces it any longer; it stays as the module's declared block type."""
     INV_MAN = auto()
 
 
@@ -26,6 +34,10 @@ manager_heading = PdfLineSelection(font="timesnewromanbold", text="^Manager")
 
 
 def pdf_filter(page):
+    """The management company: the text beside the `Manager` heading, down to the next heading.
+
+    A page without that heading, or without any heading below it, gives no block.
+    """
     lines = pdflines_from_pagedict(page)
     manager = manager_heading.select(lines)
     if not manager:
@@ -42,12 +54,12 @@ def pdf_filter(page):
     return std_pdf_filter(page)
 
 
-# Il `text_filter` sta nel livello `semistructured`: la societa' di gestione con **tutti** i
-# comparti (`R26`) e il residuo di quelli che nessuno ha preso. Il conto lo chiude questa pagina
-# perche' e' l'ultima: la tabella di p155 ha gia' scritto le sue righe, e `inv_managers_closing`
-# legge quali comparti si e' presa. `include_assigned_funds` li fa entrare fra i comparti del
-# documento anche quando nessun investimento li nomina, o le loro righe di `funds.csv` resterebbero
-# senza societa' di gestione.
+# The `text_filter` lives in the `semistructured` level: the management company with **all** the
+# sub-funds of the document, and the remainder of those nobody took. This page closes the count
+# because it is the last one: the table on p155 has already written its rows, and
+# `inv_managers_closing` reads which sub-funds it took. `include_assigned_funds` brings them among
+# the document's sub-funds even when no investment names them, or their rows in `funds.csv` would
+# be left without a management company.
 deserialize = DeserializerManagmentCompanyStandard()
 
 deserialize_inv_manager = DeserializerInvestmentsManagerStandard()

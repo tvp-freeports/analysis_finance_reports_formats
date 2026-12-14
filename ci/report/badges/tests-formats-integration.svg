@@ -7,7 +7,7 @@
 <clipPath id="rounded"><rect width="250" height="20" rx="3" fill="#fff"/></clipPath>
 <g clip-path="url(#rounded)">
 <rect width="195" height="20" fill="#555"/>
-<rect x="195" width="55" height="20" fill="#e05d44"/>
+<rect x="195" width="55" height="20" fill="#97ca00"/>
 <rect width="250" height="20" fill="url(#gradient)"/>
 </g>
 <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">

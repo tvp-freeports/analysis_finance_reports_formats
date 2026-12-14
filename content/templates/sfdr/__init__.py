@@ -1,47 +1,46 @@
-"""`A3` dal lato dei formati: il modulo periodico SFDR, una lingua alla volta.
+"""The formats' side of the SFDR periodic disclosure: one language at a time.
 
-`PdfExtractSfdrSignStandard` legge **il segno nella casella** e lo assegna per posizione. Come
-sono scritte la domanda e le due etichette sono parole dell'allegato europeo e della sua lingua, e
-il motore le conosce per le quattro lingue pronte: questo pacchetto gliele chiede per nome. Le
-lingue portano l'una la misura dell'altra:
+`PdfExtractSfdrSignStandard` reads **the mark in the check box** and assigns it by position. How the
+question and the two labels are written are words of the European annex and of its language, and
+the engine knows them for the four ready languages: this package asks for them by name. The
+languages carry each other's measure:
 
-| | domanda | etichette | riga sotto |
+| | question | labels | line below |
 |---|---|---|---|
 | `ITALIAN` | *aveva un obiettivo di investimento sostenibile* | `Sì` · `No` | *Ha effettuato…* · *Ha promosso…* |
-| `ENGLISH` | *have a sustainable investment objective* | `Yes` · `No` (e `Oui` · `Non`) | *It made…* · *…promoted Environmental…* |
+| `ENGLISH` | *have a sustainable investment objective* | `Yes` · `No` (and `Oui` · `Non`) | *It made…* · *…promoted Environmental…* |
 | `SPANISH` | *tenía un objetivo de inversión sostenible* | `Sí` · `No` | *Realizó…* · *…promovía características…* |
 | `FRENCH` | *avait-il un objectif d'investissement durable* | `Oui` · `Non` | *Il a réalisé…* · *…a promu des caractéristiques…* |
 
-`ENGLISH` porta anche `Oui`/`Non` fra le etichette, e non è una svista: **un solo rapporto
-AMUNDI-EN24 scrive le etichette in francese su due moduli su centotré**, con la domanda in inglese.
-È la ragione per cui il piano chiede etichette **misurate** e non dedotte dalla lingua del
-documento.
+`ENGLISH` also carries `Oui`/`Non` among its labels, and it is not an oversight: **a single
+AMUNDI-EN24 report writes the labels in French on two forms out of a hundred and three**, with the
+question in English. That is why labels are **measured** and not deduced from the document's
+language.
 
-Lo `SPANISH` non ha nessun documento su cui provarlo: serve all'**annesso** di
-`MEDIOLANUM-ES24.B` (`R30`), e di quell'annesso non esiste un file né nei test né nei 905 della
-raccolta. Sta qui perché il giorno in cui arriva non ci sia da rifare il lavoro, e le sue parole
-vengono dal testo dell'allegato, non da una pagina misurata — **che è esattamente ciò che lo rende
-da verificare**.
+`SPANISH` has no document to try it on: it serves the **annex** of `MEDIOLANUM-ES24.B`, and no file
+of that annex exists either in the tests or among the 905 of the collection. It is here so that the
+work need not be redone the day one arrives, and its words come from the text of the annex, not
+from a measured page — **which is exactly what makes it to be checked**.
 
-L'annesso ha anche una regola sua: è un documento a sé, quindi l'articolo si scrive **solo se il
-fondo coincide** con quello che il documento principale dello stesso job ha dichiarato. La chiede il
-parametro `funds_from="declared"` di `Annex.pipeline`.
+The annex also has a rule of its own: it is a document of its own, so the article is written **only
+if the fund matches** the one the main document of the same job declared. The parameter
+`funds_from="declared"` of `Annex.pipeline` asks for it.
 """
 
 from .annex import PRODUCT_BLOCK, Annex
 
-#: Italiano — misurato su ARCA-IT24 p45 e ANIMA_SGR-IT24.
+#: Italian — measured on ARCA-IT24 p45 and ANIMA_SGR-IT24.
 ITALIAN = Annex("ITALIAN", product="Nome del prodotto")
 
-#: Inglese — misurato su UBS-EN23, KAIROS-EN23, FINECO-EN23@IR e @LUX, ASTERIA-EN24,
+#: English — measured on UBS-EN23, KAIROS-EN23, FINECO-EN23@IR e @LUX, ASTERIA-EN24,
 #: DANSKEINVEST-EN24, CARNE-EN23, ANIMA-EN23, AMUNDI-EN24.
 ENGLISH = Annex("ENGLISH", product="Product name")
 
-#: Spagnolo — **non misurato su nessun documento**: v. il docstring del pacchetto.
+#: Spanish — **not measured on any document**: see the package docstring.
 SPANISH = Annex("SPANISH", product="Nombre del producto")
 
-#: Francese — le etichette sono misurate (AMUNDI-EN24 p777), il resto no: nessun documento della
-#: raccolta porta il modulo **interamente** in francese.
+#: French — the labels are measured (AMUNDI-EN24 p777), the rest is not: no document of the
+#: collection carries the form **entirely** in French.
 FRENCH = Annex("FRENCH", product="Nom du produit")
 
 __all__ = [

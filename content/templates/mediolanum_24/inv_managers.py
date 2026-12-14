@@ -1,7 +1,17 @@
-from freeports.standard_funcs.pdf_extract import (
-    PdfExtractInvestmentsStandard,
-    PdfExtractPageClassifyStandard,
-)
+"""The reading of the Mediolanum investment managers section, shared by several formats.
+
+Each row of the table is a manager followed, in brackets, by the sub-funds it manages; a bracket
+may run over several lines. The rows are found by the tabulariser over a single declared column,
+and the lines of one entry are tied together by their vertical gaps. Two details of the layout
+need the hand-written reading:
+
+* the note references are superscripts glued to what they qualify, and must be removed — but the
+  ordinals of the addresses (`4`+`th Floor`) are superscripts in the same font, and stay
+  (`without_note_references`);
+* on the first page the part above the section heading is the management company, which also
+  takes, as manager, the sub-funds that no delegate on any page has claimed.
+"""
+
 from freeports.interfaces.pdf_blks import ResultStandardExtraction
 from freeports.utils.pdf_extract import (
     pdflines_from_pagedict,
@@ -12,10 +22,8 @@ from freeports.utils.pdf_extract import (
     TablePosAlgorithm,
     get_groups,
 )
-from freeports.core import Pipeline
 from freeports.core import PdfBlock, TextBlock
 from freeports.interfaces.text_blks import (
-    ResultStandardFiltering,
     StandardManagmentCompanyTextBlock,
     StandardInvestmentsMangerTextBlock,
     StandardFundTextBlock,
@@ -28,9 +36,9 @@ from freeports.standard_funcs.deserialize import (
 )
 from freeports.output import Fund, InvestmentsManager
 
-l = 190.0
-r = 1e6
-table_cfg = TableConfig(ColumnConfig(limits=(l, r)))
+LEFT = 190.0
+RIGHT = 1e6
+table_cfg = TableConfig(ColumnConfig(limits=(LEFT, RIGHT)))
 
 deselection = PdfLineSelection.text("^ $")
 
@@ -62,6 +70,7 @@ def without_note_references(lines):
 def pdf_extract_body(
     body, type_block=ResultStandardExtraction.INVESTMENTS_MANAGER.name
 ):
+    """The rows of the table, one block per row, with the group (the entry) each belongs to."""
     cs = get_table_coordinates(
         body,
         table_cfg,
@@ -76,21 +85,24 @@ def pdf_extract_body(
         rows_info.append(
             (
                 next(iter(g for row, g in zip(rows, groups) if row == r)),
-                "".join((l.text for row, l in zip(rows, body) if row == r)),
+                "".join((line.text for row, line in zip(rows, body) if row == r)),
             )
         )
-    rows_text_with_groups = [
-        "".join((l.text for row, l in zip(rows, body) if row == r))
-        for r in range(nrows)
-    ]
     return [PdfBlock(type_block, {"group": g}, text) for g, text in rows_info]
 
 
 class PdfExtractBeginPage:
+    """The first page of the section: the management company above the heading, managers below.
+
+    `investments_manager_text` is the text of the section heading in that document.
+    """
+
     def __init__(self, investments_manager_text):
+        """The heading the managers section starts from."""
         self.investments_manager_text = investments_manager_text
 
     def __call__(self, page):
+        """The management company's blocks, then the managers'."""
         lines = pdflines_from_pagedict(page)
         t = (
             PdfLineSelection.text(self.investments_manager_text)
@@ -98,9 +110,9 @@ class PdfExtractBeginPage:
             .bbox[1]
             - 8.0
         )
-        manco_selection = PdfLineSelection.area(l, 70.0, r, t) / deselection
+        manco_selection = PdfLineSelection.area(LEFT, 70.0, RIGHT, t) / deselection
         b = 705.0
-        body_selection = PdfLineSelection.area(l, t, r, b) / deselection
+        body_selection = PdfLineSelection.area(LEFT, t, RIGHT, b) / deselection
         body = without_note_references(body_selection.select(lines))
         manco = without_note_references(manco_selection.select(lines))
         res = pdf_extract_body(manco, ResultStandardExtraction.MANAGEMENT_COMPANY.name)
@@ -111,34 +123,46 @@ class PdfExtractBeginPage:
 
 
 def pdf_extract(page):
+    """A page in the middle of the section: the whole body band."""
     lines = pdflines_from_pagedict(page)
     t = 70.0
     b = 705.0
-    body_selection = PdfLineSelection.area(l, t, r, b) / deselection
+    body_selection = PdfLineSelection.area(LEFT, t, RIGHT, b) / deselection
     body = without_note_references(body_selection.select(lines))
     return pdf_extract_body(body)
 
 
 class PdfExtractEndPage:
+    """The last page of the section, which stops at the depositary's heading.
+
+    `depositary_text` is the text of that heading in the document.
+    """
+
     def __init__(self, depositary_text):
+        """The heading the managers section ends at."""
         self.depositary_text = depositary_text
 
     def __call__(self, page):
+        """The managers' blocks, from the top down to the depositary's heading."""
         lines = pdflines_from_pagedict(page)
         t = 70.0
         b = PdfLineSelection.text(self.depositary_text).select(lines)[0].bbox[1]
-        body_selection = PdfLineSelection.area(l, t, r, b) / deselection
+        body_selection = PdfLineSelection.area(LEFT, t, RIGHT, b) / deselection
         body = without_note_references(body_selection.select(lines))
         return pdf_extract_body(body, ResultStandardExtraction.INVESTMENTS_MANAGER.name)
 
 
 def text_filter_with_subfunds(blocks, subfunds):
-    inv_line = True
+    """The managers managing at least one of `subfunds`, each with its sub-funds.
+
+    The first line of each group is the manager's name; the bracket that follows, possibly over
+    several lines, lists the sub-funds separated by commas. For a manager's sub-funds that are not in
+    `subfunds`, the sub-fund block is added as well, so that they enter the document.
+    """
     invs = {}
     invs_blks = {}
     current_group = None
     current_inv = None
-    current_funds = None
     fund_line = False
     for rb in blocks:
         r = rb.content.strip()
@@ -183,6 +207,7 @@ def text_filter_with_subfunds(blocks, subfunds):
 
 
 def text_filter(blocks, results):
+    """The managers of a middle or last page, over the document's sub-funds."""
     funds = set(
         map(lambda x: MatchFund(x.name), filter(lambda x: isinstance(x, Fund), results))
     )
@@ -190,6 +215,11 @@ def text_filter(blocks, results):
 
 
 def text_filter_begin_page(blocks, results):
+    """The managers and the management company of the first page, with the remainder.
+
+    The management company is given every sub-fund of the document, plus those the managers name; as
+    a manager it takes the sub-funds no other manager, on any page, has taken.
+    """
     filter_funds = set(
         map(lambda x: MatchFund(x.name), filter(lambda x: isinstance(x, Fund), results))
     )

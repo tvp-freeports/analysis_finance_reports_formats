@@ -1,42 +1,42 @@
-"""Il dato che una pagina lascia a quella dopo quando il legame **è la pagina**, non il nome.
+"""The datum a page leaves to a later one when the link **is the page**, not the name.
 
-# Perché serve un secondo veicolo accanto a `Carryover`
+# Why a second vehicle is needed beside `Carryover`
 
-`Carryover` appaia due pagine **col nome del comparto**, perché il prospetto del passivo nomina il
-comparto di cui parla. Il modulo periodico europeo non offre questo appiglio: il nome del prodotto
-sta in testa al modulo e gli indicatori di sostenibilità sulla pagina **dopo**, che il comparto non
-lo nomina affatto. Lì l'unica cosa che lega le due pagine è la loro contiguità.
+`Carryover` pairs two pages **by the sub-fund's name**, because the liabilities statement names the
+sub-fund it is about. The European periodic disclosure offers no such hold: the product name is at
+the top of the form and the sustainability indicators on the **next** page, which does not name the
+sub-fund at all. There the only thing linking the two pages is that they are adjacent.
 
-Tre documenti hanno questa forma — FINECO-EN23@IR p893→894, AMUNDI-EN24 p777→778, EURIZON-IT24
-p54→55 — e UBS-EN23 ne ha una variante con **due** pagine di distanza, il titolo del comparto a p14
-e il suo prospetto patrimoniale a p16. KAIROS-EN23 **non** è di questa famiglia: lì il nome sta
-sulla stessa pagina, e a mancare è la mappa Unicode del carattere.
+Three documents have this shape — FINECO-EN23@IR p893→894, AMUNDI-EN24 p777→778, EURIZON-IT24
+p54→55 — and UBS-EN23 has a variant with **two** pages in between, the sub-fund's title on p14 and
+its statement of net assets on p16. KAIROS-EN23 is **not** of this family: there the name is on the
+same page, and what is missing is the font's Unicode map.
 
-# La scelta, e che cosa costa
+# The choice, and what it costs
 
-È la decisione dell'utente del 2026-09-21, fra due strade. Questa — la promessa con il numero di
-pagina nella chiave — vive **tutta nel formato**: il motore non cambia, e la superficie pubblica
-dei tipi d'uscita nemmeno. L'altra — far portare a `FundSfdrClassification` la pagina da cui viene,
-e cercare la più vicina che precede — non si romperebbe se fra le due pagine se ne infilasse una
-terza, ma aggiungerebbe una colonna a un tipo d'uscita, cioè codice pre-esistente del motore.
+It was decided on 2026-09-21, between two roads. This one — the promise with the page number in its
+key — lives **entirely in the format**: the engine does not change, and neither does the public
+surface of the output types. The other — having `FundSfdrClassification` carry the page it comes
+from, and looking for the nearest one before — would not break if a third page slipped in between
+the two, but it would add a column to an output type, that is pre-existing engine code.
 
-Il punto debole è dichiarato: **se fra le due pagine se ne infila una terza, la promessa non si
-risolve e la riga sparisce in silenzio.** Nei documenti misurati le pagine sono adiacenti, e
-la distanza fra le due pagine è una proprietà del formato e non una costante, e la dice la
-cella `offset` del motore.
+The weak point is declared: **if a third page slips in between the two, the promise is not resolved
+and the row disappears silently.** In the documents measured the pages are adjacent, and the
+distance between the two pages is a property of the format and not a constant, stated by the
+engine's `offset` cell.
 
-# Il numero di pagina è quello **stampato**
+# The page number is the **printed** one
 
-Il `pdf_extract` riceve il dizionario della pagina e non il suo indice, quindi il numero lo legge
-dalla pagina: è `page_number`, che prende la selezione dove il formato stampa il piede. Non è un
-difetto che sia quello stampato invece che quello del PDF — le due pipeline devono solo calcolare
-la **stessa** chiave, e il piede è l'unica cosa che tutt'e due vedono.
+The `pdf_extract` receives the page's dictionary and not its index, so it reads the number from the
+page: that is `page_number`, which takes the selection where the format prints its footer. It is not
+a defect that it is the printed number rather than the PDF's — the two pipelines only have to
+compute the **same** key, and the footer is the only thing both of them see.
 
-# Come si mette insieme
+# How it fits together
 
-Il `pdf_extract` resta d'autore, perche' il numero di pagina si legge dal piede e quello e'
-geometria; il `text_filter` e il `deserialize` degli indicatori sono del motore (`esg` e
-`esg_indicator`), e la chiave che li lega a questa pagina e' la cella
+The `pdf_extract` stays author-written, because the page number is read from the footer and that
+is geometry; the indicators' `text_filter` and `deserialize` are the engine's (`esg` and
+`esg_indicator`), and the key that ties them to this page is the cell
 `fund: {kind: page_promise, field: ...}`:
 
 ```python
@@ -50,51 +50,51 @@ def pdf_extract_product(page):
     return [PdfBlock(BLOCK, {"page": number}, name)]
 
 pipelines = {
-    # la pagina del modulo, che il nome ce l'ha: deposita
+    # the form's page, which has the name: it deposits
     "esg_fund": Pipeline(pdf_extract_product, text_filter_product, carry.deposit),
-    # la pagina degli indicatori, che il nome non ce l'ha: il motore la risolve
+    # the indicators' page, which does not have the name: the engine resolves it
     "esg_indicators": Pipeline(pdf_extract_section),
 }
 ```
 
-Nello `algorithms_schedule.csv` le due classi **non** hanno bisogno di stare in due step se la
-chiave si calcola: quella la risolve il motore alla fine del job, non il `text_filter`. Con
-`nearest` — che adesso e' la cella `fund: {kind: nearest_page}` di `labelled_assets` — servono,
-perche' li' e' il `text_filter` a cercare fra cio' che le pagine prima hanno lasciato, e
-`filter_data` porta soltanto i risultati degli step **chiusi**.
+In `algorithms_schedule.csv` the two classes do **not** need to be in two steps when the key is
+computed: the engine resolves it at the end of the job, not the `text_filter`. With `nearest` —
+which is now the cell `fund: {kind: nearest_page}` of `labelled_assets` — they do, because there it
+is the `text_filter` that searches among what earlier pages left, and `filter_data` only carries the
+results of **closed** steps.
 
-# Le due forme, che adesso sono due celle del motore
+# The two forms, which are now two cells of the engine
 
-| | come si risolve | dove si scrive |
+| | how it is resolved | where it is written |
 |---|---|---|
-| la chiave si **calcola** | il **motore**, alla fine del job | `fund: {kind: page_promise, field: ...}` di `esg` |
-| la chiave si **cerca** fra quelle lasciate prima | il **`text_filter`** | `fund: {kind: nearest_page, field: ...}` di `labelled_assets` |
+| the key is **computed** | by the **engine**, at the end of the job | `fund: {kind: page_promise, field: ...}` of `esg` |
+| the key is **searched** among those left earlier | by the **`text_filter`** | `fund: {kind: nearest_page, field: ...}` of `labelled_assets` |
 
-La prima serve dove la distanza fra le due pagine e' una costante del formato — FINECO-EN23@IR e
-AMUNDI-EN24, dove il nome e' sulla pagina immediatamente prima. La seconda dove **varia**: su
-UBS-EN23 fra il titolo di un comparto e il suo prospetto patrimoniale ci stanno una, due, tre o
-quattro pagine, perche' in mezzo ci sono il commento di gestione e la tabella dei tre esercizi.
+The first serves where the distance between the two pages is a constant of the format —
+FINECO-EN23@IR and AMUNDI-EN24, where the name is on the page immediately before. The second where
+it **varies**: on UBS-EN23 between a sub-fund's title and its statement of net assets there are one,
+two, three or four pages, because the management commentary and the three-year table sit in
+between.
 
-Qui resta soltanto il **deposito**, piu' `page_number` che legge il numero dal piede: la
-risoluzione, in tutt'e due le forme, e' del motore.
+All that stays here is the **deposit**, plus `page_number`, which reads the number from the footer:
+the resolution, in both forms, is the engine's.
 
 """
 
 from freeports import log
-from freeports.core import Promise
 from freeports.utils.pdf_extract import PdfLineSelection
 
 
 def page_number(lines, selection=None):
-    """Il numero stampato sulla pagina, o `None` se la pagina non ne porta.
+    """The number printed on the page, or `None` if the page carries none.
 
-    `selection` è la selezione del piede, che ogni formato scrive a modo suo. Per difetto si
-    guardano le due strisce in fondo alla pagina — sinistra e destra — che è dove i formati della
-    raccolta mettono il numero quando non lo centrano.
+    `selection` is the footer's selection, which every format writes its own way. By default the two
+    strips at the bottom of the page — left and right — are looked at, which is where the formats of
+    the collection put the number when they do not centre it.
 
-    Delle righe selezionate si prende **l'ultima in basso che sia un numero**: un piede porta spesso
-    anche il nome del fondo o la data, e scartare ciò che numero non è costa meno che descrivere il
-    piede di ogni formato.
+    Of the selected lines **the lowest one that is a number** is taken: a footer often carries the
+    fund's name or the date as well, and discarding what is not a number costs less than describing
+    every format's footer.
     """
     if selection is None:
         selection = PdfLineSelection.area(
@@ -111,49 +111,49 @@ def page_number(lines, selection=None):
     return None
 
 
-#: La chiave dei metadati di un blocco sotto cui sta il numero di pagina stampato: la stessa che il
-#: motore legge.
+#: The key of a block's metadata holding the printed page number: the same one the engine reads.
 PAGE_KEY = "page"
 
 
 class PageCarryover:
-    """Il valore che una pagina lascia a una di qualche pagina dopo: qui il **deposito**.
+    """The value a page leaves to one a few pages later: here, the **deposit**.
 
-    Chi lo ritrova e' il motore — `fund: {kind: page_promise}` di `esg`, o
-    `fund: {kind: nearest_page}` di `labelled_assets` — e li' sta anche la distanza fra le due
-    pagine. Questo oggetto scrive la chiave e nient'altro.
+    Whoever finds it again is the engine — `fund: {kind: page_promise}` of `esg`, or
+    `fund: {kind: nearest_page}` of `labelled_assets` — and that is also where the distance between
+    the two pages lives. This object writes the key and nothing else.
 
     ```python
     carry = carryover.PageCarryover("esg-fund")
     ```
 
-    Come `Carryover`, si costruisce **una volta per formato** e lo usano tutt'e due le pipeline:
-    l'identificativo della promessa è scritto in un posto solo, e le due pagine non possono
-    chiamarlo in due modi diversi.
+    Like `Carryover`, it is built **once per format** and both pipelines use it: the promise's
+    identifier is written in one place only, and the two pages cannot call it two different ways.
     """
 
     def __init__(self, field):
+        """`field` names the datum carried, and is the prefix of the promise's key."""
         if not field:
             raise ValueError("a carryover with no field would carry nothing")
         self.field = field
 
     def __repr__(self):
+        """The form that rebuilds it, as a format writes it."""
         return "PageCarryover({!r})".format(self.field)
 
     def promise_id(self, page):
-        """L'identificativo, scritto qui e in nessun altro posto.
+        """The identifier, written here and nowhere else.
 
-        Vale **dentro un job**, come ogni promessa: due documenti della stessa corsa che portano la
-        stessa pagina stampata sono due job diversi e non si vedono.
+        It holds **within a job**, like every promise: two documents of the same run carrying the
+        same printed page are two different jobs and do not see each other.
         """
         return "{}-page-{}".format(self.field, page)
 
     def deposit(self, block):
-        """Il `deserialize` della prima pagina: la promessa che lascia a quella dopo.
+        """The first page's `deserialize`: the promise it leaves to the next one.
 
-        Si passa così com'è come deserializzatore — `deserialize=carry.deposit` — perché un
-        dizionario è la forma in cui il motore riconosce delle promesse. Il valore è il contenuto
-        del blocco, che è il nome del prodotto come il `text_filter` l'ha ripulito.
+        It is passed as it is as a deserializer — `deserialize=carry.deposit` — because a dictionary
+        is the shape in which the engine recognises promises. The value is the block's content, which
+        is the product name as the `text_filter` cleaned it.
         """
         page = block.metadata.get(PAGE_KEY)
         if page is None:

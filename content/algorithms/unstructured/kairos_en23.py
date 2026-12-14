@@ -1,4 +1,22 @@
-"""KAIROS-EN23 format submodule"""
+"""KAIROS-EN23: renamings, mergers and the sustainability indicators.
+
+What the document does that these readers answer:
+
+* the **dates** of renamings and mergers are written `Month day, year` (`January 1, 2023`), which
+  `to_date_with_en_month` rejects — it reads only `day Month year` — so `to_date` reads them;
+* the **mergers** are a list of sentences `- On <date>, <old> merged into <new>`, and the names
+  in them carry the same decorations as everywhere in this report — the comparison with the
+  previous period in brackets, and an asterisk — which have to be cut from the groups of a regular
+  expression run over prose (`remove_fund_excess`);
+* the **indicator table** of the SFDR annex is bounded on its left by `Characteristics promoted`
+  and runs from `Indicator` down to `RATING`, and it is built by hand: key in the first column,
+  value in the second, the sub-fund given by the `Product name:` line of the same page.
+
+The first two no longer need Python: these readers predate the engine's `renaming` algorithm,
+whose `sentence` form takes a pattern with the groups `old`, `current` and `when` and a `strip`
+list, and the `en_month_first` date cast, which reads `Month day, year`. They are candidates for
+promotion to the `semistructured` level; the indicator table is not.
+"""
 
 import re
 
@@ -25,13 +43,13 @@ from freeports.output import (
 from datetime import date
 
 market_value_regex = re.compile(r"(([0-9]+,)?[0-9]+,?[0-9]+\.[0-9]{2}) ")
-# non sono sicuro di come ho riscritto questa regex e a cosa servivano le parentesi
+# not sure how this regex was rewritten, nor what the groups were for
 
-#: Il nome del comparto porta il confronto con l'esercizio prima fra parentesi
-#: (`Kairos International Sicav - Bond (2023: 4.21%)`) e, su alcune pagine, un asterisco: niente
-#: dei due fa parte del nome. Ripulirlo nei **due** posti in cui finisce -- il blocco del fondo e
-#: la chiave `fund` dei metadati di ogni titolo -- lo fa il tubo del motore da quando `C28` gli ha
-#: dato `remove_from_fund`: era un pezzo condiviso del repo, ed e' una parametrizzazione.
+#: The sub-fund's name carries the comparison with the previous period in brackets
+#: (`Kairos International Sicav - Bond (2023: 4.21%)`) and, on some pages, an asterisk: neither is
+#: part of the name. Cleaning it in the **two** places it ends up — the fund block and the `fund`
+#: key of every holding's metadata — is done by the engine's pipe through `remove_from_fund`: it
+#: used to be a shared piece of this repository, and it is a parameter.
 FUND_NAME_CUTS = (r"\s*\(.*\)", r"\*")
 
 cleaned_std = TextFilterInvestmentsStandard(
@@ -40,18 +58,18 @@ cleaned_std = TextFilterInvestmentsStandard(
     acquisition_currency=1,
     market_value=2,
     remove_from_fund=FUND_NAME_CUTS,
-    # Le colonne in cui stanno i nomi, su tutte le pagine del documento di test: le altre non si guardano.
+    # The columns holding the names, on every page of the test document: the others are not read.
     company_columns=[0, 4],
-    # Verificate su tutte le pagine: nessun nome cade fuori, quindi non si guarda fuori.
+    # Checked on every page: no name falls outside them, so nothing outside is looked at.
     warn_outside_company_columns=False,
 )
 
 
 def remove_fund_excess(txt):
-    """Gli stessi tagli su una stringa sola: lo chiama la lettura delle fusioni.
+    """The same cuts on a single string: the mergers reader calls it.
 
-    Il tubo del motore li fa sui blocchi; qui il nome arriva da un'espressione regolare sulla prosa
-    della nota, che di blocchi non ne ha.
+    The engine's pipe applies them to blocks; here the name comes from a regular expression over the
+    prose of the note, which has no blocks of its own.
     """
     for pattern in FUND_NAME_CUTS:
         txt = re.sub(pattern, "", txt)
@@ -59,6 +77,7 @@ def remove_fund_excess(txt):
 
 
 def pdf_extract_rename(page):
+    """The sentence `… has changed its name …` and the lines that follow it, as one block."""
     lines = pdflines_from_pagedict(page)
     renames = PdfLineSelection.area_from_movewindow(
         PdfLineSelection.text("has changed its name"), (-0.1, 0.0), 1.2, 2.5
@@ -73,6 +92,7 @@ rename_regex = re.compile(
 
 
 def text_filter_rename(pdf_blks, filter_data):
+    """The renaming, when the new name is a sub-fund of the document."""
     funds = set(
         map(
             lambda x: MatchFund(name=x.name),
@@ -101,6 +121,11 @@ merges_regex = re.compile(r"([^,]+ [0-9]+, [0-9]+), ([^*]+)\*? merged into ([^*,
 
 
 def text_filter_merges(pdf_blks, filter_data):
+    """The mergers of the list `- On <date>, <old> merged into <new>`, one per entry.
+
+    A merger is kept when the absorbing sub-fund is one of the document's; both names lose the
+    bracketed comparison and the asterisk, as everywhere else in the format.
+    """
     funds = set(
         map(
             lambda x: MatchFund(name=x.name),
@@ -130,11 +155,13 @@ def text_filter_merges(pdf_blks, filter_data):
 
 
 def to_date(txt):
+    """A date written `Month day, year`, which `to_date_with_en_month` does not read."""
     parts = txt.replace(",", "").split()
     return date(int(parts[2]), to_int_en_month(parts[0]), int(parts[1]))
 
 
 def deserialize_rename(txt_blk):
+    """The renaming, with its `Month day, year` date."""
     md = txt_blk.metadata
     return FundRename(
         old_name=md["old_name"],
@@ -144,6 +171,7 @@ def deserialize_rename(txt_blk):
 
 
 def deserialize_merges(txt_blk):
+    """The merger, with its `Month day, year` date."""
     md = txt_blk.metadata
     return FundMerge(
         old_name=md["old_name"],
@@ -153,11 +181,17 @@ def deserialize_merges(txt_blk):
 
 
 def esg_indicators_pdf_extact_art8(page):
+    """The annex's indicator table (article 8), with the product name.
+
+    The table runs from `Indicator` down to `RATING`, right of `Characteristics promoted`; the key is
+    the first column and the value the second. The block carries the map in its metadata and the
+    `Product name:` line as its content. A page without `RATING` gives no block.
+    """
     lines = pdflines_from_pagedict(page)
     r = PdfLineSelection.text("RATING").select(lines)
     if len(r) == 0:
         return []
-    l = PdfLineSelection.area_from_bounds(
+    table = PdfLineSelection.area_from_bounds(
         PdfLineSelection.text("Characteristics promoted"),
         PdfLineSelection.text("Indicator"),
         1e6,
@@ -166,7 +200,7 @@ def esg_indicators_pdf_extact_art8(page):
     f = PdfLineSelection.text("Product name: ").select(lines)
     rows, cols = zip(
         *get_table_coordinates(
-            l,
+            table,
             algorithm_flags=TablePosAlgorithm.USE_RULER_AREA
             | TablePosAlgorithm.BIG_CELL_RULE,
             col_tolerance=-0.2,
@@ -182,10 +216,10 @@ def esg_indicators_pdf_extact_art8(page):
     res = []
     for row in sorted(set(rows)):
         key = "".join(
-            (ll.text for r, c, ll in zip(rows, cols, l) if row == r and c == 0)
+            (ll.text for r, c, ll in zip(rows, cols, table) if row == r and c == 0)
         ).strip()
         value = "".join(
-            (ll.text for r, c, ll in zip(rows, cols, l) if row == r and c == 1)
+            (ll.text for r, c, ll in zip(rows, cols, table) if row == r and c == 1)
         ).strip()
 
         res.append((key, value))
@@ -196,6 +230,7 @@ def esg_indicators_pdf_extact_art8(page):
 
 @investment_fund_filter_data
 def esg_indicators_text_filter_art8(pdf_blks, filter_funds):
+    """One block per indicator, when the product is one of the sub-funds the holdings name."""
     if len(pdf_blks) == 0:
         return []
     blk = next(iter(pdf_blks))
@@ -213,6 +248,7 @@ def esg_indicators_text_filter_art8(pdf_blks, filter_funds):
 
 
 def esg_indicators_deserialize_art8(txt_blk):
+    """The indicator, its sub-fund given by name."""
     return FundEsgIndicator(
         name=txt_blk.metadata["index"],
         value=txt_blk.content,
@@ -221,9 +257,8 @@ def esg_indicators_deserialize_art8(txt_blk):
 
 
 pipelines = {
-    # Le due classi di pagina sono due impaginazioni dello stesso allegato, e si leggono con lo
-    # stesso modulo: quello che cambia e' come il rapporto intitola l'allegato e come scrive
-    # l'etichetta del prodotto.
+    # The two page classes are two layouts of the same annex, and they are read with the same
+    # module: what changes is how the report titles the annex and how it writes the product label.
     "esg_indicators": Pipeline(
         esg_indicators_pdf_extact_art8,
         esg_indicators_text_filter_art8,

@@ -1,4 +1,22 @@
-"""Unstructured module for EURIZON-IT24"""
+"""EURIZON-IT24: name changes and mergers, and the sustainability indicators.
+
+Why this is Python:
+
+* **name changes and mergers** are not a list or one sentence per event: they are packed into the
+  paragraph that institutes each fund — `Il fondo "<name>" (già denominato …) è stato istituito …`,
+  followed by `Il Fondo è operativo a partire dal …` and every incorporation of the year, each
+  introduced by its own date in one of several forms (`il <date>`, `e in data <date>`,
+  `; il <date>`) and naming one fund or a list of quoted funds joined by commas, `e` and `ed`. The
+  quotes are typographic and are straightened before reading;
+* **the indicator table** is reached on two page classes — the annex's second page carries it
+  whenever the annex is short enough — so the reader checks the table's heading itself, and it
+  takes the indicator's name from the **first** of three columns and the value from the last,
+  skipping the description in between;
+* the SFDR annex hands its sub-fund to the indicator table through a fixed promise,
+  `esg-indicator-fund`, written by an author deserializer added beside the annex's own.
+
+The holdings, the statement of net assets and the management company are configuration.
+"""
 
 import re
 
@@ -26,6 +44,7 @@ from enum import Enum, auto
 
 
 class TypeChangeName(Enum):
+    """The two facts a fund's institution paragraph may state: a merger, or a change of name."""
     MERGING = auto()
     RENAMING = auto()
 
@@ -36,23 +55,22 @@ fund_set = PdfLineSelection(
 
 body_set = PdfLineSelection.font("TrebuchetMS")
 
-# `C30`. La valuta e' **scritta**, nell'intestazione della colonna degli importi: `Controvalore in`
-# su una riga e `euro` su quella sotto. Prima era imposta dalla configurazione, col suo avviso; ma
-# un valore che la pagina dichiara non si impone. La classe `investments` e' ancorata a tutte e due
-# le intestazioni (`Titolo` **e** `Controvalore in`), quindi ogni pagina della classe porta anche
-# questa riga: il tubo non puo' trovarsi senza niente da leggere.
-# La riga **e'** la valuta, quindi la si seleziona per quello che dice e non per dove sta rispetto
-# all'intestazione: una finestra mobile misurata su un documento era arrivata corta sull'altro, dove
-# il corpo e' 6 invece di 5,99814, e la pagina degli investimenti cadeva per intero — un fondo e
-# undici investimenti persi. Il grassetto la distingue dagli `Euro` in tondo del resto del
-# documento.
+# The currency is **written**, in the heading of the amounts column: `Controvalore in` on one line
+# and `euro` on the line below. It used to be imposed by the configuration, with its warning; but a
+# value the page declares is not imposed. The `investments` class is anchored on both headings
+# (`Titolo` **and** `Controvalore in`), so every page of the class also carries this line: the pipe
+# cannot find itself with nothing to read.
+# The line **is** the currency, so it is selected by what it says and not by where it sits relative
+# to the heading: a moving window measured on one document fell short on the other, where the body
+# is 6 instead of 5.99814, and the investments page was lost entirely — one fund and eleven
+# investments. The bold tells it apart from the roman `Euro`s in the rest of the document.
 currency_set = PdfLineSelection(
     font="trebuchetmsbold", font_size=(5.5, 6.5), text="^euro$"
 )
 
-# La frase apre la sezione e il nome le sta dentro, fino alla prima virgola: `La società di
-# gestione EURIZON CAPITAL SGR S.p.A., di seguito "la SGR"...`. E' la stessa forma di FIDEURAM-EN23
-# e di ANIMA_SGR-IT24, e dal 2026-09-20 la scrive il template `manco` invece di una regex qui.
+# The sentence opens the section and the name sits inside it, up to the first comma: `La società di
+# gestione EURIZON CAPITAL SGR S.p.A., di seguito "la SGR"...`. It is the same shape as FIDEURAM-EN23
+# and ANIMA_SGR-IT24, and it is now read by the native `manco` algorithm instead of a regex here.
 deselection_list = [
     PdfLineSelection(font="TrebuchetMS", text="Totale"),
     PdfLineSelection(font="TrebuchetMS", text="Altri strumenti finanziari"),
@@ -60,6 +78,11 @@ deselection_list = [
 
 
 def pdf_extract_change_name(page):
+    """The first paragraph of the page, with its typographic quotes straightened.
+
+    The paragraph quotes the fund names with curly quotes, and the patterns that read it look for
+    straight ones; replacing them here keeps the substitution next to the patterns that need it.
+    """
     lines = pdflines_from_pagedict(page)
     body = PdfLineSelection.font("trebuchetms").select(lines)
     groups = get_groups(body, 10)
@@ -87,6 +110,13 @@ regex_merge = re.compile(
 
 
 def text_filter_change_name(pdf_blks, filter_data):
+    """The change of name and the incorporations that the institution paragraph declares.
+
+    The paragraph opens with `Il fondo "<name>" (già denominato …) è stato istituito`: when the fund
+    is not one of the document's, nothing else is read. From the former names the last one is taken,
+    with its date; from the text after `Il Fondo è operativo a partire dal`, every incorporation with
+    its date, one block per absorbed fund.
+    """
     funds = set(
         map(
             lambda x: MatchFund(x.name),
@@ -145,6 +175,7 @@ def text_filter_change_name(pdf_blks, filter_data):
 
 @deserialize_block_type(TypeChangeName.RENAMING.name)
 def deserialize_rename(txt_blk):
+    """The renaming, its date written in Italian."""
     md = txt_blk.metadata
     return FundRename(
         old_name=md["old_name"],
@@ -155,6 +186,7 @@ def deserialize_rename(txt_blk):
 
 @deserialize_block_type(TypeChangeName.MERGING.name)
 def deserialize_merge(txt_blk):
+    """The merger, its date written in Italian."""
     md = txt_blk.metadata
     return FundMerge(
         old_name=md["old_name"],
@@ -164,6 +196,11 @@ def deserialize_merge(txt_blk):
 
 
 def esg_indicators_deserialize_fund(txt_blk):
+    """The annex's sub-fund, deposited under the fixed promise `esg-indicator-fund`.
+
+    It runs beside the annex's own deserializer, so that the indicator table, read by another
+    pipeline, can be attached to the sub-fund the annex names.
+    """
     return {"esg-indicator-fund": txt_blk.content}
 
 
@@ -177,6 +214,11 @@ esg_indicators_title = PdfLineSelection.text(
 
 
 def esg_indicators_pdf_extract(page):
+    """The sustainability-indicator table: one block per indicator, carrying its value.
+
+    The indicator's name is the first column and the value the last; the heading row is skipped. A
+    page that does not carry the table's heading gives no block.
+    """
     lines = pdflines_from_pagedict(page)
     if len(esg_indicators_title.select(lines)) == 0:
         return []
@@ -206,10 +248,10 @@ def esg_indicators_pdf_extract(page):
         )
     )
 
-    # La tabella ha **tre** colonne: il nome dell'indicatore a sinistra, la descrizione in mezzo —
-    # venti righe di prosa — e il valore a destra. Prima di oggi il nome si prendeva dalla colonna
-    # di mezzo, e `funds_esg_indicators.csv` portava paragrafi interi al posto dei nomi. Il nome è
-    # la **prima** colonna e il valore l'**ultima**; la riga d'intestazione si salta.
+    # The table has **three** columns: the indicator's name on the left, the description in the
+    # middle — twenty lines of prose — and the value on the right. The name used to be taken from
+    # the middle column, and `funds_esg_indicators.csv` carried whole paragraphs instead of names.
+    # The name is the **first** column and the value the **last**; the heading row is skipped.
     name_col = min(cols)
     value_col = max(cols)
     blocks = []
@@ -236,19 +278,20 @@ def esg_indicators_pdf_extract(page):
     return blocks
 
 
-# Il `text_filter` e il `deserialize` sono del motore: `esg` legge gli indicatori nella forma
-# che questa pagina usa e li attacca al comparto, `esg_indicator` costruisce la riga. Quale
-# lettore e di chi sia la pagina stanno in
-# `content/algorithms/semistructured/args/text_filter.yaml`.
+# The `text_filter` and the `deserialize` are the engine's: `esg` reads the indicators in the
+# shape this page uses and attaches them to the sub-fund, `esg_indicator` builds the row. Which
+# reader, and whose page it is, are in `content/algorithms/semistructured/args/text_filter.yaml`.
 
 
-# I due prospetti patrimoniali (`FA-2` e `FA-3`) sono **tutti configurazione**: `currency_constant`
-# + `fund` + `labelled_value` nel `pdf_extract`, `labelled_assets` nel `text_filter`,
-# `carryover_deposit` e `assets` nel `deserialize`. La geometria delle colonne e il comparto che la
-# pagina non nomina stanno nei commenti di `args/pdf_extract.yaml` e `args/text_filter.yaml`.
+# The two statements of net assets are **all configuration**: `currency_constant` + `fund` +
+# `labelled_value` in the `pdf_extract`, `labelled_assets` in the `text_filter`,
+# `carryover_deposit` and `assets` in the `deserialize`. The column geometry and the sub-fund the
+# page does not name are explained in the comments of `args/pdf_extract.yaml` and
+# `args/text_filter.yaml`.
 #
-# Anche la `manco` e' configurazione: `labelled_value` sull'ancora `^La società di gestione`, e il
-# ritaglio del nome e' l'`after`/`before` dell'algoritmo `manco`.
+# The management company is configuration too: `labelled_value` on the anchor
+# `^La società di gestione`, and the trimming of the name is the `after`/`before` of the `manco`
+# algorithm.
 
 
 pipelines = {
@@ -257,15 +300,15 @@ pipelines = {
         text_filter_change_name,
         (deserialize_rename, deserialize_merge),
     ),
-    # L'articolo si leggeva **fiutando la prosa** della seconda pagina dell'allegato -- se c'era
-    # scritto `obiettivo di investimento sostenibile` era il 9, se c'era `soddisfatte le
-    # caratteristiche ambientali` era l'8 -- e la prima pagina gli passava il fondo con una
-    # promessa. Adesso si legge dalla casella, su una pagina sola e senza promessa.
+    # The article used to be read by **sniffing the prose** of the annex's second page — if it said
+    # `obiettivo di investimento sostenibile` it was 9, if it said `soddisfatte le caratteristiche
+    # ambientali` it was 8 — and the first page handed it the fund with a promise. Now it is read
+    # from the check box, on one page and with no promise.
     #
-    # Tre cose di questo formato non sono quelle dell'allegato italiano: l'etichetta del prodotto e'
-    # `Nome prodotto` e non `Nome del prodotto`, e le due opzioni della riga sotto cominciano in
-    # minuscolo. Il titolo l'allegato non ce l'ha -- su tutti e 200 i moduli della raccolta -- e
-    # `R34` non ha niente da verificare.
+    # Three things in this format differ from the standard Italian annex: the product label is
+    # `Nome prodotto` and not `Nome del prodotto`, and the two options on the line below start in
+    # lower case. The annex has no title — on all 200 annexes of the collection — so there is no
+    # title to verify.
     "sfdr_classification": sfdr.ITALIAN.pipeline(
         product="Nome prodotto",
         product_prefix=re.compile(r"Nome prodotto\s*:\s*"),
