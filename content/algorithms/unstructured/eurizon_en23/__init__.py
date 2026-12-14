@@ -1,9 +1,7 @@
-from freeports.core import (
-    Pipeline,PdfBlock
-)
+from freeports.core import Pipeline, PdfBlock
 from freeports.standard_funcs.pdf_extract import PdfExtractPageClassifyStandard
 from freeports.interfaces.pdf_blks import ResultStandardExtraction
-from freeports.utils.pdf_extract import PdfLineSelection,pdflines_from_pagedict
+from freeports.utils.pdf_extract import PdfLineSelection, pdflines_from_pagedict
 from . import investments
 from . import investment_managers
 from . import merging
@@ -13,7 +11,7 @@ from . import esg_indicators as esg
 def compute_page_class(classification):
     inv_managers = False
     for i, val in enumerate(classification):
-        if val=="inv_managers_total":
+        if val == "inv_managers_total":
             classification[i] = "inv_managers_begin"
         elif inv_managers and val is None:
             classification[i] = "inv_managers"
@@ -24,23 +22,30 @@ def compute_page_class(classification):
 
     return classification
 
+
 def pdf_extract_page_classify(page):
-    lines=pdflines_from_pagedict(page)
-    organization=PdfLineSelection(font="frutiger-black",text="ORGANISATION OF THE FUND").select(lines)
-    inv_man=PdfLineSelection(font="frutiger-lightitalic",text="INVESTMENT MANAGERS").select(lines)
-    auditor=PdfLineSelection(font="frutiger-lightitalic",text="INDEPENDENT AUDITOR OF THE").select(lines)
-    page_type=None
+    lines = pdflines_from_pagedict(page)
+    organization = PdfLineSelection(
+        font="frutiger-black", text="ORGANISATION OF THE FUND"
+    ).select(lines)
+    inv_man = PdfLineSelection(
+        font="frutiger-lightitalic", text="INVESTMENT MANAGERS"
+    ).select(lines)
+    auditor = PdfLineSelection(
+        font="frutiger-lightitalic", text="INDEPENDENT AUDITOR OF THE"
+    ).select(lines)
+    page_type = None
     if organization:
         if auditor and inv_man:
-            page_type="inv_managers_total"
+            page_type = "inv_managers_total"
         elif inv_man:
-            page_type="inv_managers_begin"
+            page_type = "inv_managers_begin"
         elif auditor:
-            page_type="inv_managers_end"
-    
-    return [PdfBlock(ResultStandardExtraction.PAGE_CLASS.name,{"page_type":page_type},"")]
-    
-    
+            page_type = "inv_managers_end"
+
+    return [
+        PdfBlock(ResultStandardExtraction.PAGE_CLASS.name, {"page_type": page_type}, "")
+    ]
 
 
 pipelines = {
@@ -55,33 +60,29 @@ pipelines = {
             investments.pdf_extract_currency,
         )
     ),
-    "inv_managers_begin": Pipeline(pdf_extract=investment_managers.pdf_extract_inv_managers_begin),
+    "inv_managers_begin": Pipeline(
+        pdf_extract=investment_managers.pdf_extract_inv_managers_begin
+    ),
     "inv_managers": Pipeline(pdf_extract=investment_managers.pdf_extract_inv_managers),
-    "inv_managers_end": Pipeline(pdf_extract=investment_managers.pdf_extract_inv_managers_end),
-    "merges":Pipeline(
+    "inv_managers_end": Pipeline(
+        pdf_extract=investment_managers.pdf_extract_inv_managers_end
+    ),
+    "merges": Pipeline(
         merging.pdf_extract,
-        (merging.text_filter,merging.text_filter_last_date),
-        (merging.deserialize,merging.deserialize_last_date)
+        (merging.text_filter, merging.text_filter_last_date),
+        (merging.deserialize, merging.deserialize_last_date),
     ),
     # Il formato scrive le caselle con il font `funddsymbol`, dove la vuota e' la lettera `U` e
     # quella spuntata la `C`: e' il caso per cui l'elenco dei segni e' un parametro e non un
     # criterio. L'elenco predefinito del motore le conosce gia', quindi qui non c'e' niente da
     # dichiarare.
     "esg_fund": Pipeline(
-        esg.pdf_extract_fund,
-        esg.text_filter_fund,
-        esg.deserialize_fund
+        esg.pdf_extract_fund, esg.text_filter_fund, esg.deserialize_fund
     ),
-    "esg_indicators": Pipeline(
-        esg.pdf_extract,
-        esg.text_filter,
-        esg.deserialize
-    ),
+    "esg_indicators": Pipeline(esg.pdf_extract, esg.text_filter, esg.deserialize),
     # "merging":Pipeline(merging.pdf_extract,merging.text_filter,merging.deserialize),
     # "merging_end":Pipeline(merging.pdf_extract_end,merging.text_filter,merging.deserialize),
-    "renaming":Pipeline(
-        merging.pdf_extract_renaming,
-        merging.text_filter_renaming,
-        merging.deserialize
-    )
+    "renaming": Pipeline(
+        merging.pdf_extract_renaming, merging.text_filter_renaming, merging.deserialize
+    ),
 }

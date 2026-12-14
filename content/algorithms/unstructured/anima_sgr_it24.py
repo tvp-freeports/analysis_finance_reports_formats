@@ -94,55 +94,71 @@ body_set = (
 
 
 def pdf_extract_merges(page):
-    lines=pdflines_from_pagedict(page)
-    top=PdfLineSelection.area_from_bounds(x0=0.0,y0=PdfLineSelection.text("ONDO OGGETTO DI"),x1=1e6,y1=1e6)
-    table=(PdfLineSelection.area_from_bounds(
-        x0=0.0,y0=PdfLineSelection.text("ONDO OGGETTO DI"),x1=1e6,y1=top & PdfLineSelection.text("Il Consiglio di Amministrazione")
-    ) & PdfLineSelection.font("latobolditalic")).select(lines)
-    _,cols=zip(*get_table_coordinates(table))
-    lines_old_name=[]
-    lines_current_name=[]
-    for c,f in zip(cols,table):
-        text=f.text.strip()
-        if c==0 and text not in lines_old_name:
+    lines = pdflines_from_pagedict(page)
+    top = PdfLineSelection.area_from_bounds(
+        x0=0.0, y0=PdfLineSelection.text("ONDO OGGETTO DI"), x1=1e6, y1=1e6
+    )
+    table = (
+        PdfLineSelection.area_from_bounds(
+            x0=0.0,
+            y0=PdfLineSelection.text("ONDO OGGETTO DI"),
+            x1=1e6,
+            y1=top & PdfLineSelection.text("Il Consiglio di Amministrazione"),
+        )
+        & PdfLineSelection.font("latobolditalic")
+    ).select(lines)
+    _, cols = zip(*get_table_coordinates(table))
+    lines_old_name = []
+    lines_current_name = []
+    for c, f in zip(cols, table):
+        text = f.text.strip()
+        if c == 0 and text not in lines_old_name:
             lines_old_name.append(text)
-        elif c==1 and text not in lines_current_name:
+        elif c == 1 and text not in lines_current_name:
             lines_current_name.append(text)
-    old_name=" ".join(lines_old_name)
-    current_name=" ".join(lines_current_name)
-    body=(
-        PdfLineSelection.area_from_movewindow(PdfLineSelection.text("di fusione"),(-0.5,-1.5),100.0,4.0) &
-        b_font_selection
+    old_name = " ".join(lines_old_name)
+    current_name = " ".join(lines_current_name)
+    body = (
+        PdfLineSelection.area_from_movewindow(
+            PdfLineSelection.text("di fusione"), (-0.5, -1.5), 100.0, 4.0
+        )
+        & b_font_selection
     ).select(lines)
     return [
-        PdfBlock(OnePdfBlockType.RELEVANT_BLOCK.name,{
-            "old_name": old_name,
-            "current_name": current_name
-        },"".join((b.text for b in body)))
+        PdfBlock(
+            OnePdfBlockType.RELEVANT_BLOCK.name,
+            {"old_name": old_name, "current_name": current_name},
+            "".join((b.text for b in body)),
+        )
     ]
 
-date_regex=re.compile(".+ con efficacia a far data dal ([0-9]+ [a-z]+ [0-9]+)")
-def text_filter_merges(pdf_blks,filter_data):
-    funds=set(map(lambda x: MatchFund(x.name), filter(lambda x: isinstance(x,Fund),filter_data)))
-    text=pdf_blks[0].content
-    md={**pdf_blks[0].metadata}
+
+date_regex = re.compile(".+ con efficacia a far data dal ([0-9]+ [a-z]+ [0-9]+)")
+
+
+def text_filter_merges(pdf_blks, filter_data):
+    funds = set(
+        map(
+            lambda x: MatchFund(x.name),
+            filter(lambda x: isinstance(x, Fund), filter_data),
+        )
+    )
+    text = pdf_blks[0].content
+    md = {**pdf_blks[0].metadata}
     if MatchFund(md["current_name"]) not in funds:
         return []
-    m=date_regex.match(text)
-    md["date"]=m.group(1)
-    return [
-        TextBlock(OneTextBlockType.RELEVANT_BLOCK.name,md,pdf_blks[0])
-    ]
+    m = date_regex.match(text)
+    md["date"] = m.group(1)
+    return [TextBlock(OneTextBlockType.RELEVANT_BLOCK.name, md, pdf_blks[0])]
+
 
 def deserialize_merges(txt_blk):
-    md=txt_blk.metadata
+    md = txt_blk.metadata
     return FundMerge(
         old_name=md["old_name"],
         current_name=md["current_name"],
-        date=to_date_with_it_month(md["date"])
+        date=to_date_with_it_month(md["date"]),
     )
-
-
 
 
 # ----------------------------------------------------------------------------------------------
@@ -173,5 +189,5 @@ def deserialize_merges(txt_blk):
 pipelines = {
     # Il segno e' una `X` di testo, e su quasi tutti i moduli e' **fusa nella riga
     # dell'etichetta** (`Si'` / `X No`): per questo le etichette si ancorano anche in coda.
-    "merges": Pipeline(pdf_extract_merges,text_filter_merges,deserialize_merges),
+    "merges": Pipeline(pdf_extract_merges, text_filter_merges, deserialize_merges),
 }

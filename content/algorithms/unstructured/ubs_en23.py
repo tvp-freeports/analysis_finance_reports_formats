@@ -56,10 +56,9 @@ from freeports.utils.text_filter import MatchFund, investment_fund_filter_data
 
 # Il corpo della sezione è tutto da 10: il tondo per i nomi e la prosa, il corsivo per i comparti.
 # Il grassetto è delle sole intestazioni, e serve solo a trovare dove la sezione comincia.
-_BODY = (
-    PdfLineSelection(font="frutiger45light", font_size=(9.5, 10.5))
-    | PdfLineSelection(font="frutiger45lightitalic", font_size=(9.5, 10.5))
-)
+_BODY = PdfLineSelection(
+    font="frutiger45light", font_size=(9.5, 10.5)
+) | PdfLineSelection(font="frutiger45lightitalic", font_size=(9.5, 10.5))
 _HEADING = PdfLineSelection(
     font="frutiger45lightbold", font_size=(9.5, 10.5), text="^Portfolio Managers"
 )
@@ -113,7 +112,11 @@ def pdf_extract_inv_managers_begin(page):
 def pdf_extract_inv_managers_end(page):
     """p5: la sezione è già aperta, e finisce dove finisce la colonna di sinistra."""
     lines = pdflines_from_pagedict(page)
-    return [block for block in _columns(lines, 0.0) if block.metadata["group"].startswith("L")]
+    return [
+        block
+        for block in _columns(lines, 0.0)
+        if block.metadata["group"].startswith("L")
+    ]
 
 
 # `umbrella` va dichiarato nel YAML perché a p4 la riga dell'ombrello è in **tondo** mentre i
@@ -130,8 +133,8 @@ def pdf_extract_inv_managers_end(page):
 # La prosa lo scriverebbe per esteso — `Banca Cesare Ponti S.p.A.` — ma leggere il nome dalla prosa
 # costa piu' di quanto renda, e qui la riga dell'elenco basta. Vale per **questo** formato e non e'
 # una regola: su FIDEURAM-EN23 p71 `Vontobel Asset Management S.A., Milan Branch` e' un nome solo.
-# E `settle: false` su p4: la sezione continua a p5, e deciderlo con mezza sezione letta darebbe alla
-# societa' di gestione comparti che la pagina dopo attribuisce a Morgan Stanley.
+# E p4 e' `inv_managers_partial`: la sezione continua a p5, e decidere il residuo con mezza sezione
+# letta darebbe alla societa' di gestione comparti che la pagina dopo attribuisce a Morgan Stanley.
 
 
 # ----------------------------------------------------------------------------------------------
@@ -183,14 +186,17 @@ def text_filter_fund_title(pdf_blks, investment_funds):
     name = str(block.content).strip()
     if not name or MatchFund(name=name) not in investment_funds:
         return []
-    return [TextBlock.from_content(OneTextBlockType.RELEVANT_BLOCK.name, block.metadata, name)]
+    return [
+        TextBlock.from_content(
+            OneTextBlockType.RELEVANT_BLOCK.name, block.metadata, name
+        )
+    ]
 
 
 # Il prospetto patrimoniale e' **tutto** configurazione: i sei tubi di `pdf_extract` stanno in
 # `semistructured/args/pdf_extract.yaml` — il numero di pagina stampato, la valuta per geometria e
 # i quattro `A1` — e `labelled_assets` + `assets` ci erano gia'. Qui resta il **titolo**, che e'
 # dove la promessa si deposita: il nome va a capo e `A1` non riunisce le righe.
-
 
 
 # ----------------------------------------------------------------------------------------------
@@ -272,7 +278,7 @@ def pdf_extract_esg_fund(page):
     if number is None:
         return []
     blocks = []
-    for pipe in sfdr.ENGLISH.product_pipes(None, None):
+    for pipe in sfdr.ENGLISH.product_pipes():
         for block in pipe(page):
             if block.type_block != sfdr.PRODUCT_BLOCK:
                 continue
@@ -281,7 +287,9 @@ def pdf_extract_esg_fund(page):
             name = re.sub(r"\s*\((?:the|il|la)\s[^)]*\)\s*$", "", name).strip()
             if name:
                 blocks.append(
-                    PdfBlock(OnePdfBlockType.RELEVANT_BLOCK.name, {"page": number}, name)
+                    PdfBlock(
+                        OnePdfBlockType.RELEVANT_BLOCK.name, {"page": number}, name
+                    )
                 )
     return blocks
 

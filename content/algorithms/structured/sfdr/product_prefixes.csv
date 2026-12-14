@@ -1,4 +1,4 @@
-ID,Pattern
+ID,Product prefix
 KAIROS-EN23(sfdr_classification_2),Product name.*:\s*
 DANSKEINVEST-EN24(sfdr_classification),Product name\s*:\s*
 DANSKEINVEST-EN24(sfdr_classification),^Danske Invest SICAV\s+

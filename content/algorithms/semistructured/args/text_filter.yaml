@@ -1,19 +1,19 @@
 # `IM-1`, la ricetta piu' semplice delle otto: una pagina di prospetto mette due etichette, una per
 # la societa' di gestione e una per il gestore, e sotto ciascuna un nome. Nessun comparto e'
 # nominato, quindi `R15` da' il residuo al gestore e alla `manco` resta il solo ruolo di `manco` —
-# per questo `emit_manco` scrive la sua riga ma `manco` non entra fra i gestori.
+# per questo `write_manco` scrive la sua riga ma `manco` non entra fra i gestori.
 # ASTERIA-EN23 e ASTERIA-EN24 scrivono la pagina **identica** a due anni di distanza.
 ASTERIA-EN23(inv_managers):
   read:
     - kind: named
-  manco: blocks
-  emit_manco: when_present
+  manco: page
+  write_manco: when_found
 
 ASTERIA-EN24(inv_managers):
   read:
     - kind: named
-  manco: blocks
-  emit_manco: when_present
+  manco: page
+  write_manco: when_found
 
 # `C05`: due pagine di prospetto, trattate allo stesso modo e senza passarsi il conto. Il residuo
 # qui non e' cio' che resta da dividere: e' l'intero insieme dei comparti, e darne una meta' a
@@ -23,12 +23,12 @@ ASTERIA-EN24(inv_managers):
 AMUNDI-EN24(inv_managers_begin):
   read:
     - kind: named
-  read_block_type: RELEVANT_BLOCK
+  read_blocks: RELEVANT_BLOCK
 
 AMUNDI-EN24(inv_managers_end):
   read:
     - kind: named
-  read_block_type: RELEVANT_BLOCK
+  read_blocks: RELEVANT_BLOCK
 
 # `C16`. La pagina 4 non distingue tipograficamente un nome dal suo indirizzo — tutto arialmt 8.04 —
 # e le entrate le separa il solo stacco verticale, che `entry_gap` nel `pdf_extract` conta.
@@ -36,34 +36,29 @@ AMUNDI-EN24(inv_managers_end):
 # ARCA prende il residuo, Goldman Sachs il solo `GLOBAL HIGH YIELD`.
 CARNE-EN23(inv_managers):
   read:
-    - kind: adjacent
-      spec:
-        parenthetical:
-          markers:
-            - 'in the subfund '
-          partial_markers:
-            - 'in charge for '
+    - kind: bracketed
+      markers:
+        - 'in the subfund '
+      partial_markers:
+        - 'in charge for '
 
 # `IM-7`. Una riga per comparto: il comparto nella colonna 0, il gestore nella 2, e lo stesso
-# gestore torna su molte righe. `settle: false` perche' il conto lo chiude la pagina della societa'
+# gestore torna su molte righe. `inv_managers_partial` perche' il conto lo chiude la pagina della societa'
 # di gestione, che e' l'ultima.
 FINECO-EN23@IR(inv_managers):
   read:
     - kind: table
       fund_col: 0
       manager_col: 2
-  read_block_type: INV_MAN
-  settle: false
+  read_blocks: INV_MAN
 
 # La stessa pagina chiude il conto: nessun lettore, la societa' di gestione con **tutti** i comparti
-# (`R26`) e il residuo di quelli che la tabella non ha preso. `funds_include_assigned` fa entrare
+# (`R26`) e il residuo di quelli che la tabella non ha preso. `include_assigned_funds` fa entrare
 # fra i comparti del documento anche quelli che solo la tabella nomina.
 FINECO-EN23@IR(manco):
-  manco: blocks
-  emit_manco: when_present
-  manco_first: true
-  already_assigned: true
-  funds_include_assigned: true
+  manco: page
+  write_manco: when_found
+  include_assigned_funds: true
 
 # `IM-4`, pagina aggiuntiva. La colonna `Investment Manager(s)` alterna una frase fra parentesi e
 # una o piu' societa', e la frase vale per **tutte** quelle che la seguono fino alla prossima. I
@@ -72,19 +67,16 @@ FINECO-EN23@IR(manco):
 # degli investimenti.
 FINECO-EN23@LUX(inv_managers):
   read:
-    - kind: adjacent
-      spec:
-        parenthetical:
-          markers:
-            - 'Only in respect of the Sub-Fund '
-            - 'Only in respect of '
-          umbrella: 'CoRe Series'
-      where: above
-      take: all
-  read_block_type: INV_MAN
-  funds: funds
-  manco: blocks
-  emit_manco: when_present
+    - kind: bracketed
+      markers:
+        - 'Only in respect of the Sub-Fund '
+        - 'Only in respect of '
+      umbrella: 'CoRe Series'
+      position: above
+  read_blocks: INV_MAN
+  funds_from: fund_results
+  manco: page
+  write_manco: when_found
 
 # `IM-5`. Tredici righe `<gestore> for <comparti>` una sotto l'altra: a sinistra si divide solo su
 # ` and `, perche' `Vontobel Asset Management S.A., Milan Branch` e' **un** gestore con la virgola
@@ -92,10 +84,10 @@ FINECO-EN23@LUX(inv_managers):
 FIDEURAM-EN23(inv_managers):
   read:
     - kind: connector_line
-  read_block_type: RELEVANT_BLOCK
-  funds: funds
-  manco: previous_result
-  emit_manco: on_new_funds
+  read_blocks: RELEVANT_BLOCK
+  funds_from: fund_results
+  manco: previous_step
+  write_manco: on_new_funds
 
 # `IM-6`, p4→p5. **Due** lettori sugli stessi blocchi: l'elenco sotto l'ombrello e il paragrafo di
 # prosa `The Management Company delegated to … the day to day portfolio management of …`. Un
@@ -104,38 +96,29 @@ FIDEURAM-EN23(inv_managers):
 # `take: first` perche' dopo il nome c'e' un paragrafo nello stesso carattere.
 UBS-EN23(manco):
   read:
-    - kind: adjacent
-      spec:
-        listing:
-          umbrella: 'BPER International SICAV'
-      where: above
-      take: first
-      strip:
+    - kind: listed
+      umbrella: 'BPER International SICAV'
+      name_strip:
         - ',.*$'
+      position: above_first
     - kind: connector_line
       connector: ' the day to day portfolio management of '
       after: 'The Management Company delegated to '
-  read_block_type: RELEVANT_BLOCK
-  manco: blocks
-  emit_manco: when_present
-  settle: false
+  read_blocks: RELEVANT_BLOCK
+  manco_row: page
 
 UBS-EN23(inv_managers_end):
   read:
-    - kind: adjacent
-      spec:
-        listing:
-          umbrella: 'BPER International SICAV'
-      where: above
-      take: first
-      strip:
+    - kind: listed
+      umbrella: 'BPER International SICAV'
+      name_strip:
         - ',.*$'
+      position: above_first
     - kind: connector_line
       connector: ' the day to day portfolio management of '
       after: 'The Management Company delegated to '
-  read_block_type: RELEVANT_BLOCK
-  manco: previous_result
-  already_assigned: true
+  read_blocks: RELEVANT_BLOCK
+  manco: previous_step
 
 # `IM-*`, p7→p8. L'elenco rientrato e' un tipo di blocco suo, quindi ogni riga e' una voce; lo
 # `strip` dell'elenco toglie l'ombrello (`Eurizon AM Sicav – USA Equity` contro `USA EQUITY` degli
@@ -144,37 +127,39 @@ UBS-EN23(inv_managers_end):
 # Prudential va a capo dentro di essa.
 EURIZON-EN21(inv_managers_continued):
   read:
-    - kind: adjacent
-      spec:
-        listing:
-          block_type: FUND
-          item_prefix: ''
-          strip:
-            - '(?i)^Eurizon AM Sicav\s*[-–]\s*'
+    - kind: listed
+      spec_type: FUND
+      item_prefix: ''
+      fund_strip:
+        - '(?i)^Eurizon AM Sicav\s*[-–]\s*'
       note_type: NOTE
-      strip:
+      name_strip:
         - '\s*\((?:since|until)\b[^)]*\)?\s*$'
       retired:
         - '\(until\b'
-  read_block_type: '*'
-  settle: false
+  read_blocks: all
 
 EURIZON-EN21(inv_managers):
   read:
-    - kind: adjacent
-      spec:
-        listing:
-          block_type: FUND
-          item_prefix: ''
-          strip:
-            - '(?i)^Eurizon AM Sicav\s*[-–]\s*'
+    - kind: listed
+      spec_type: FUND
+      item_prefix: ''
+      fund_strip:
+        - '(?i)^Eurizon AM Sicav\s*[-–]\s*'
       note_type: NOTE
-      strip:
+      name_strip:
         - '\s*\((?:since|until)\b[^)]*\)?\s*$'
       retired:
         - '\(until\b'
-  read_block_type: '*'
-  already_assigned: true
+  read_blocks: all
+
+# Delle righe che `pdf_extract.yaml` consegna, i nomi sono quelli col periodo fra parentesi (le righe
+# dell'indirizzo non ne hanno): `most_recent` tiene quello in carica alla chiusura, e il nome finisce
+# prima della parentesi.
+EURIZON-EN21(manco):
+  after: ''
+  before: '\('
+  among: most_recent
 
 # `IM-4`, p9→p10. La specificazione la riconosce il **tipo di blocco** e non la parentesi, e i
 # marcatori si provano nell'ordine, quindi il plurale per primo. La prima parentesi di p9 non porta
@@ -182,49 +167,40 @@ EURIZON-EN21(inv_managers):
 # per questo quel gestore resta senza comparti dichiarati, cioe' quello a cui tocca il residuo.
 EURIZON-EN23(inv_managers):
   read:
-    - kind: adjacent
-      spec:
-        parenthetical:
-          block_type: SUB
-          markers:
-            - 'for the Sub-Funds '
-            - 'for the Sub-Fund '
+    - kind: bracketed
+      spec_type: SUB
+      markers:
+        - 'for the Sub-Funds '
+        - 'for the Sub-Fund '
       note_type: NOTE
       retired:
         - '^\(until\b'
-  read_block_type: '*'
-  settle: false
+  read_blocks: all
 
 EURIZON-EN23(inv_managers_end):
   read:
-    - kind: adjacent
-      spec:
-        parenthetical:
-          block_type: SUB
-          markers:
-            - 'for the Sub-Funds '
-            - 'for the Sub-Fund '
+    - kind: bracketed
+      spec_type: SUB
+      markers:
+        - 'for the Sub-Funds '
+        - 'for the Sub-Fund '
       note_type: NOTE
       retired:
         - '^\(until\b'
-  read_block_type: '*'
-  settle: false
+  read_blocks: all
 
 # p9 e' la sola che chiude il conto, e lo schedule la processa **per ultima**.
 EURIZON-EN23(inv_managers_begin):
   read:
-    - kind: adjacent
-      spec:
-        parenthetical:
-          block_type: SUB
-          markers:
-            - 'for the Sub-Funds '
-            - 'for the Sub-Fund '
+    - kind: bracketed
+      spec_type: SUB
+      markers:
+        - 'for the Sub-Funds '
+        - 'for the Sub-Fund '
       note_type: NOTE
       retired:
         - '^\(until\b'
-  read_block_type: '*'
-  already_assigned: true
+  read_blocks: all
 
 # `IM-1` con i due avvisi sulla nomenclatura, che li deve dire il formato: nessuno dei due nomi che
 # questa pagina scrive e' quello del ruolo, e prenderli per tali e' un'interpretazione che il motore
@@ -232,8 +208,8 @@ EURIZON-EN23(inv_managers_begin):
 MEDIOLANUM-EN23(inv_managers):
   read:
     - kind: named
-  manco: blocks
-  emit_manco: when_present
+  manco: page
+  write_manco: when_found
   notes:
     - "this report names no management company: the 'Alternative Investment Fund Manager and Global Distributor' is taken as one, because an alternative fund calls that role by that name - the report itself does not say the two are the same thing"
     - "the investments manager is declared as 'Cash Manager and Portfolio Manager': the nomenclature is this report's own, and the role is read as the usual one"
@@ -249,8 +225,8 @@ DANSKEINVEST-EN24(inv_managers):
         - ',\s*$'
       retired:
         - '(?i)\(\s*until\b'
-  manco: blocks
-  emit_manco: when_present
+  manco: page
+  write_manco: when_found
 
 # `U7`, la situazione patrimoniale a cavallo di due pagine. `A1` lascia un blocco **nudo** per
 # etichetta, e `gather` dice quale tipo di blocco riempie quale metadato: riunirli è

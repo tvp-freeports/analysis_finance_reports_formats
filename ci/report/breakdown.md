@@ -73,6 +73,6 @@ The detail each measurement already carries, worst first: the files that pull a 
 | `lint.python` | `F811` | 1 |
 | `grants.coverage` | `basic check` | 0.6 % |
 
-Only the worst 15 lines of each metric are shown: tests.formats.single_page (29 more), docs.python (21 more). `freeports-dev ci-report --output-format json` carries every one of them.
+Only the worst 15 lines of each metric are shown: tests.formats.single_page (29 more), docs.python (19 more). `freeports-dev ci-report --output-format json` carries every one of them.
 
 <!-- freeports-dev:end -->

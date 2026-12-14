@@ -10,23 +10,23 @@ pipelines = {
         deserialize=(
             mediolanum_24.inv_managers.deserialize,
             mediolanum_24.inv_managers.deserialize_fund,
-            mediolanum_24.inv_managers.deserialize_manco
-        )
+            mediolanum_24.inv_managers.deserialize_manco,
+        ),
     ),
     "inv_managers": Pipeline(
         pdf_extract=mediolanum_24.inv_managers.pdf_extract,
         text_filter=mediolanum_24.inv_managers.text_filter,
         deserialize=(
             mediolanum_24.inv_managers.deserialize,
-            mediolanum_24.inv_managers.deserialize_fund
-        )
+            mediolanum_24.inv_managers.deserialize_fund,
+        ),
     ),
     "inv_managers_end": Pipeline(
         pdf_extract=mediolanum_24.inv_managers.PdfExtractEndPage("^TRUSTEE"),
         text_filter=mediolanum_24.inv_managers.text_filter,
         deserialize=(
             mediolanum_24.inv_managers.deserialize,
-            mediolanum_24.inv_managers.deserialize_fund
-        )
-    )
+            mediolanum_24.inv_managers.deserialize_fund,
+        ),
+    ),
 }

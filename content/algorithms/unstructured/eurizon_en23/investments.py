@@ -31,6 +31,7 @@ from freeports.utils.pdf_extract import (
     PdfLineSelection,
     TableConfig,
     TablePosAlgorithm,
+    Collapse,
     get_table_coordinates,
     pdflines_from_pagedict,
 )
@@ -152,7 +153,9 @@ def _bridges(group):
         if not left or not right:
             continue
         crossing = [span for span in group if span[0] < x < span[1]]
-        if len(crossing) < min(len(left), len(right)) and (best is None or len(crossing) < len(best)):
+        if len(crossing) < min(len(left), len(right)) and (
+            best is None or len(crossing) < len(best)
+        ):
             best = crossing
     return best or []
 
@@ -186,7 +189,9 @@ def pdf_extract(page):
         cols=[
             ColumnConfig(
                 limits=Limits(low, high),
-                splitting=SplittingState.ALLOW_DOWN if index == _NAME_COLUMN else SplittingState.DISALLOW,
+                splitting=SplittingState.ALLOW_DOWN
+                if index == _NAME_COLUMN
+                else SplittingState.DISALLOW,
             )
             for index, (low, high) in enumerate(column_bands(lines))
         ]
@@ -198,7 +203,7 @@ def pdf_extract(page):
         lines,
         table_cfg=config,
         algorithm_flags=TablePosAlgorithm.USE_RULER_AREA,
-        collapse=True,
+        collapse=Collapse(),
         collapse_alg=CollapseAlgorithm.PATTERN,
     )
 

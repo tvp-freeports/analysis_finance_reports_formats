@@ -1,11 +1,8 @@
-from freeports.utils.pdf_extract import (
-    pdflines_from_pagedict,
-    PdfLineSelection
-)
+from freeports.utils.pdf_extract import pdflines_from_pagedict, PdfLineSelection
 from freeports.core import PdfBlock
 from freeports.standard_funcs.deserialize import (
     DeserializerFundStandard,
-    DeserializerInvestmentsManagerStandard
+    DeserializerInvestmentsManagerStandard,
 )
 
 
@@ -14,13 +11,13 @@ from enum import Enum, auto
 
 logger = logging.getLogger(__name__)
 
+
 class TipiBlocco(Enum):
     INV = auto()
     MAN = auto()
     SUB = auto()
     ALT_INV = auto()
     NOTE = auto()
-
 
 
 def _blocks(lines, managers, funds, notes=None):
@@ -50,13 +47,13 @@ def pdf_extract_inv_managers_begin(page):
     condition_text = PdfLineSelection(
         text="INVESTMENT MANAGERS", font="frutiger-lightitalic"
     )
-    end=PdfLineSelection(
+    end = PdfLineSelection(
         text="INDEPENDENT AUDITOR OF THE INVESTMENT FUND AND OF THE MANAGEMENT COMPANY",
         font="frutiger-lightitalic",
     ).select(lines)
-    btm=1e6
+    btm = 1e6
     if end:
-        btm=end[0].bbox[1]
+        btm = end[0].bbox[1]
     bold_text = PdfLineSelection(
         font="frutiger-black", font_size=(8.98, 8.99)
     ) & PdfLineSelection.area_from_bounds(x0=0, y0=condition_text, x1=1e6, y1=btm)
@@ -68,6 +65,7 @@ def pdf_extract_inv_managers_begin(page):
     ) & PdfLineSelection.area_from_bounds(x0=0, y0=condition_text, x1=1e6, y1=btm)
 
     return _blocks(lines, bold_text, fund_text, note_text)
+
 
 # def pdf_extract_inv_managers_begin_alt(lines):
 #     condition_text = PdfLineSelection(
@@ -94,7 +92,6 @@ def pdf_extract_inv_managers_begin(page):
 #     return [
 
 #     ]
-
 
 
 def pdf_extract_inv_managers(page):
@@ -127,6 +124,7 @@ def pdf_extract_inv_managers_end(page):
     ) & PdfLineSelection.area_from_bounds(x0=0, y0=0, x1=1e6, y1=condition_text)
 
     return _blocks(lines, bold_text, fund_text, note_text)
+
 
 # La `manco` e' tutta configurazione: la banda fra i due titoli e il ritaglio del nome stanno in
 # `args/pdf_extract.yaml` e `args/text_filter.yaml`.

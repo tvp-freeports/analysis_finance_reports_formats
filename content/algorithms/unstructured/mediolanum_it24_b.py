@@ -25,8 +25,6 @@ Nessun gestore delegato e' dichiarato, quindi `R15` fa della societa' di gestion
 degli investimenti, col secondo deserializzatore e l'avviso del motore.
 """
 
-
-
 from freeports.standard_funcs.pdf_extract import (
     PdfExtractInvestmentsStandard,
     PdfExtractFundStandard,
@@ -63,15 +61,14 @@ def pdf_extract(dict_root):
     body_low_limit = 700 if len(next_table) == 0 else next_table[0].bbox[3]
     body_top_limit = 100 if len(prev_headers) == 0 else prev_headers[0].bbox[1]
     std = PdfExtractInvestmentsStandard(
-        body_set=PdfLineSelection(
+        body=PdfLineSelection(
             font="Helvetica",
             area=(0.0, body_top_limit, 1e6, body_low_limit),
         ),
-        deselection_list=[PdfLineSelection.text("^ ")],
+        deselect=[PdfLineSelection.text("^ ")],
     )
 
     return std(dict_root)
-
 
 
 # ----------------------------------------------------------------------------------------------

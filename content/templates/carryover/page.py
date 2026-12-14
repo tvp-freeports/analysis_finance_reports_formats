@@ -97,16 +97,23 @@ def page_number(lines, selection=None):
     piede di ogni formato.
     """
     if selection is None:
-        selection = PdfLineSelection.area(0.0, 780.0, 150.0, 1e6) | PdfLineSelection.area(
-            450.0, 780.0, 1e6, 1e6
-        )
+        selection = PdfLineSelection.area(
+            0.0, 780.0, 150.0, 1e6
+        ) | PdfLineSelection.area(450.0, 780.0, 1e6, 1e6)
     candidates = sorted(selection.select(lines), key=lambda line: line.bbox[1])
     for line in reversed(candidates):
         text = line.text.strip()
         if text.isdigit():
             return int(text)
-    log.debug("this page carries no printed page number: nothing can be carried over from it")
+    log.debug(
+        "this page carries no printed page number: nothing can be carried over from it"
+    )
     return None
+
+
+#: La chiave dei metadati di un blocco sotto cui sta il numero di pagina stampato: la stessa che il
+#: motore legge.
+PAGE_KEY = "page"
 
 
 class PageCarryover:
@@ -125,15 +132,13 @@ class PageCarryover:
     chiamarlo in due modi diversi.
     """
 
-    def __init__(self, field, page_key="page", separator="-page-"):
+    def __init__(self, field):
         if not field:
             raise ValueError("a carryover with no field would carry nothing")
         self.field = field
-        self.page_key = page_key
-        self.separator = separator
 
     def __repr__(self):
-        return "PageCarryover({!r}, page_key={!r})".format(self.field, self.page_key)
+        return "PageCarryover({!r})".format(self.field)
 
     def promise_id(self, page):
         """L'identificativo, scritto qui e in nessun altro posto.
@@ -141,7 +146,7 @@ class PageCarryover:
         Vale **dentro un job**, come ogni promessa: due documenti della stessa corsa che portano la
         stessa pagina stampata sono due job diversi e non si vedono.
         """
-        return "{}{}{}".format(self.field, self.separator, page)
+        return "{}-page-{}".format(self.field, page)
 
     def deposit(self, block):
         """Il `deserialize` della prima pagina: la promessa che lascia a quella dopo.
@@ -150,12 +155,11 @@ class PageCarryover:
         dizionario è la forma in cui il motore riconosce delle promesse. Il valore è il contenuto
         del blocco, che è il nome del prodotto come il `text_filter` l'ha ripulito.
         """
-        page = block.metadata.get(self.page_key)
+        page = block.metadata.get(PAGE_KEY)
         if page is None:
             log.error(
-                "a block with no '{}' cannot leave anything to the next page: it is dropped"
-                .format(self.page_key),
-                page_key=self.page_key,
+                "a block with no '{}' cannot leave anything to the next page: it is dropped".format(PAGE_KEY),
+                page_key=PAGE_KEY,
             )
             return {}
         return {self.promise_id(page): str(block.content).strip()}

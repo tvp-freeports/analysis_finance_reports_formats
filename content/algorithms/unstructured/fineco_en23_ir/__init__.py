@@ -10,7 +10,7 @@ from . import esg_indicators
 #: La regione del nome del prodotto, che su questo formato **va a capo**.
 #:
 #: Il modulo SFDR non la usa piu': la sua pipeline e' passata al livello `semistructured`
-#: (`sfdr_annex` con `product_joined`), che chiude la colonna sull'identificativo della persona
+#: (`sfdr_annex` con `product_column`), che chiude la colonna sull'identificativo della persona
 #: giuridica invece che su un'ascissa fissa -- v. la voce `C33` e il commento nello YAML. Questa
 #: resta per la pagina degli **indicatori ESG**, che del nome ha bisogno insieme al numero di
 #: pagina e quindi non puo' usare il tubo del motore cosi' com'e': v.

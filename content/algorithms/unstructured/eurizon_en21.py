@@ -106,9 +106,7 @@ def _managers_section(page, heading, left, indent):
     top = opening[0].bbox[1]
     column = PdfLineSelection.area(left, 0.0, left + 1e6, 1e6)
     below = [
-        line
-        for line in (_SECTION_HEADING & column).select(lines)
-        if line.bbox[1] > top
+        line for line in (_SECTION_HEADING & column).select(lines) if line.bbox[1] > top
     ]
     bottom = min((line.bbox[1] for line in below), default=1e6)
     body = [
@@ -173,8 +171,8 @@ def pdf_extract_inv_managers_continued(page):
 # p8 lo schedule la processa **per prima** e non chiude niente: i due sub-gestori che nomina sono
 # l'uno uscente e l'altro in carica, e nessuno dei due e' dichiarato *senza* comparti. Il residuo lo
 # decide p7, dove sta `Eurizon Capital SGR S.p.A. (since July 1, 2021)` con la sua `For all
-# sub-funds except the sub-fund mentioned below.` — una specificazione che non nomina niente — e i
-# comparti di p8 le arrivano da `already_assigned`.
+# sub-funds except the sub-fund mentioned below.` — una specificazione che non nomina niente — e
+# p7 e' `inv_managers_closing`: legge i comparti che p8, `inv_managers_partial`, ha gia' preso.
 pipelines = {
     # I gestori stanno sulla stessa pagina della societa' di gestione, quindi la pipeline e'
     # un'altra e la classe di pagina e' la sua: il legame lo fa `mapping.csv`.

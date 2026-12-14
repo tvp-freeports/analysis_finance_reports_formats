@@ -62,7 +62,7 @@ from freeports.utils.text_filter import MatchFund
 from freeports.utils.deserialize import deserialize_block_types
 from freeports.consts import Currency
 from freeports.output import Fund
-from freeports.core import PdfBlock, TextBlock,Promise,Pipeline
+from freeports.core import PdfBlock, TextBlock, Promise, Pipeline
 
 from . import annex
 
@@ -108,8 +108,7 @@ def text_filter_first_page(
 ) -> List[TextBlock]:
     """Il comparto della copertina, e la società di gestione che la stessa pagina dichiara."""
     subfunds = [
-        blk for blk in pdf_blocks
-        if blk.type_block == PdfBlockType.RELEVANT_BLOCK.name
+        blk for blk in pdf_blocks if blk.type_block == PdfBlockType.RELEVANT_BLOCK.name
     ]
     if not subfunds:
         return []
@@ -148,11 +147,10 @@ def deserialize_subfund(txt_blk: Optional[TextBlock]) -> Optional[Any]:
     return Fund(name=txt_blk.metadata["subfund"])
 
 
-
 @deserialize_block_types(
     ResultStandardFiltering.BOND_TARGET.name,
     ResultStandardFiltering.EQUITY_TARGET.name,
-    ResultStandardFiltering.FUND.name
+    ResultStandardFiltering.FUND.name,
 )
 def deserialize(txt_blk: Optional[TextBlock]) -> Optional[Any]:
     """Deserialize text blocks into structured data for MEDIOLANUM_ES24_B format.
@@ -172,7 +170,7 @@ def deserialize(txt_blk: Optional[TextBlock]) -> Optional[Any]:
     Handles subfund context resolution and applies specific scaling
     to market values (multiplies by 1000).
     """
-    if txt_blk.type_block==ResultStandardFiltering.FUND.name:
+    if txt_blk.type_block == ResultStandardFiltering.FUND.name:
         return None
     std = DeserializerInvestmentStandard()
     blk = std(txt_blk)
@@ -181,19 +179,24 @@ def deserialize(txt_blk: Optional[TextBlock]) -> Optional[Any]:
     return blk
 
 
-
 pipelines = {
     "investments": Pipeline(
         pdf_extract=(
             PdfExtractInvestmentsStandard(
-                body_set=PdfLineSelection.font("Helvetica"),
-                deselection_list=[
+                body=PdfLineSelection.font("Helvetica"),
+                deselect=[
                     PdfLineSelection.text("Cartera de inversiones financieras a"),
                     PdfLineSelection(text="-$", font="Helvetica"),
-                ]
+                ],
             ),
             PdfExtractCurrencyConstant(Currency.EUR),
-            lambda _: [PdfBlock(ResultStandardExtraction.FUND_NAME.name,{},Promise("title document"))]
+            lambda _: [
+                PdfBlock(
+                    ResultStandardExtraction.FUND_NAME.name,
+                    {},
+                    Promise("title document"),
+                )
+            ],
         ),
         deserialize=deserialize,
     ),
@@ -208,12 +211,11 @@ pipelines = {
         ),
     ),
     # L'annesso, che nello scadenzario sta in uno step **dopo** la copertina: il fondo lo dichiara
-    # lei, e `demand_declared_fund` è ciò che va a leggerlo. `demand_investment_funds_match` resta
-    # spento perché su questo formato guarderebbe un campo ancora promesso (v. `sfdr/declared.py`).
+    # lei, e `funds_from="declared"` è ciò che va a leggerlo: i fondi degli investimenti, il
+    # predefinito, su questo formato sono un campo ancora promesso.
     "sfdr_classification": sfdr.SPANISH.pipeline(
         product_pipes=(annex.pdf_extract_product,),
         product_prefix=[],
-        demand_investment_funds_match=False,
-        demand_declared_fund=True,
+        funds_from="declared",
     ),
 }

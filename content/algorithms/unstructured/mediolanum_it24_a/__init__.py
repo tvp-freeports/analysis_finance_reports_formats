@@ -1,4 +1,3 @@
-
 import mediolanum_24
 from freeports.core import Pipeline
 
@@ -33,9 +32,5 @@ pipelines = {
             mediolanum_24.inv_managers.deserialize_fund,
         ),
     ),
-    "esg_indicators": Pipeline(
-        esg.pdf_extract,
-        esg.text_filter,
-        esg.deserialize
-    )
+    "esg_indicators": Pipeline(esg.pdf_extract, esg.text_filter, esg.deserialize),
 }

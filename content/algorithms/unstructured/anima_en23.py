@@ -13,17 +13,9 @@ from freeports.standard_funcs.pdf_extract import (
 from freeports.interfaces.pdf_blks import (
     OnePdfBlockType,
 )
-from freeports.interfaces.text_blks import (
-    OneTextBlockType,
-    ResultStandardFiltering
-)
-from freeports.utils.pdf_extract import (
-    PdfLineSelection,
-    pdflines_from_pagedict
-)
-from freeports.utils.deserialize import (
-    to_date_with_en_month
-)
+from freeports.interfaces.text_blks import OneTextBlockType, ResultStandardFiltering
+from freeports.utils.pdf_extract import PdfLineSelection, pdflines_from_pagedict
+from freeports.utils.deserialize import to_date_with_en_month
 from freeports.utils.text_filter import MatchFund
 
 logger = log.getLogger(__name__)
@@ -90,7 +82,7 @@ def pdf_extract_investments(dict_root) -> List[PdfBlock]:
         area = (0.0, y0, 1e6, y1)
 
     std = PdfExtractInvestmentsStandard(
-        body_set=PdfLineSelection(font="Helvetica-Light", area=area)
+        body=PdfLineSelection(font="Helvetica-Light", area=area)
     )
     res = std(dict_root)
     std_currency = PdfExtractCurrencyStandard(currency_set)
@@ -102,7 +94,6 @@ def pdf_extract_investments(dict_root) -> List[PdfBlock]:
 pdf_extract_funds = PdfExtractFundStandard(
     PdfLineSelection(font="Helvetica-Condensed-Blac", area=(0.0, 62.0, 1e6, 82.0))
 )
-
 
 
 merge_regex = re.compile(
@@ -154,5 +145,7 @@ pipelines = {
             pdf_extract_funds,
         )
     ),
-    "year_events": Pipeline(text_filter=text_filter_merges, deserialize=deserialize_merges),
+    "year_events": Pipeline(
+        text_filter=text_filter_merges, deserialize=deserialize_merges
+    ),
 }

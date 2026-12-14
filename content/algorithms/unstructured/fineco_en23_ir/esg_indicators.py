@@ -52,6 +52,7 @@ FOOT = PdfLineSelection.area(0.0, 795.0, 1e6, 1e6)
 """Il piede, dove il numero di pagina sta **centrato**: le due strisce laterali per difetto non lo
 prenderebbero."""
 
+
 def pdf_extract_fund(page):
     """Il nome del prodotto della pagina del modulo, con il numero di pagina.
 
@@ -84,7 +85,11 @@ def text_filter_fund(pdf_blks, investment_funds):
     name = str(block.content).split(":", 1)[-1].strip()
     if not name or MatchFund(name=name) not in investment_funds:
         return []
-    return [TextBlock.from_content(OneTextBlockType.RELEVANT_BLOCK.name, block.metadata, name)]
+    return [
+        TextBlock.from_content(
+            OneTextBlockType.RELEVANT_BLOCK.name, block.metadata, name
+        )
+    ]
 
 
 # Il `text_filter` e il `deserialize` sono del motore: `esg` legge gli indicatori nella forma

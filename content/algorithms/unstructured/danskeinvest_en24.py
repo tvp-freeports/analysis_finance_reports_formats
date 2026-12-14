@@ -53,7 +53,6 @@ Due cose dell'elenco non si leggono da sole:
   sociale e' quella.
 """
 
-
 from freeports.core import PdfBlock, Pipeline
 from freeports.interfaces.pdf_blks import ResultStandardExtraction
 from freeports.utils.pdf_extract import PdfLineSelection, pdflines_from_pagedict
@@ -103,7 +102,8 @@ lo contiene — ne' `BOARD OF DIRECTORS OF THE MANAGEMENT COMPANY`, ne' `DEPOSIT
 def _in_column(lines, left):
     """Le righe di una delle due colonne, dall'alto in basso."""
     chosen = [
-        line for line in lines
+        line
+        for line in lines
         if (line.bbox[0] < _COLUMN_EDGE) == left and line.text.strip()
     ]
     return sorted(chosen, key=lambda line: line.bbox[1])

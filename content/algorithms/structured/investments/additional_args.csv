@@ -1,18 +1,26 @@
-ID,Algorithm flags,Column tolerance,Row tolerance,Interpret quantity as float,Interpret cost and value as int,Geometrical indexing,Interpret dash as zero,Remove from fund,Collapse,Collapse direction,Collapse algorithm,Quantity in name
-AMUNDI-IT24(investments)/0,,,,TRUE,FALSE,,,,,,,
-EURIZON-EN21,,,,,FALSE,,PERC_NET_ASSETS,,,,,
-EURIZON-EN23,,,,TRUE,FALSE,,,,,,,
-ASTERIA-EN24/0,,,,,,,,,0,up,,
-DANSKEINVEST-EN24,,,,,,,MARKET_VALUE | PERC_NET_ASSETS,\s*[*]*\s*$,0,up,,
-CARNE-EN23,,,,TRUE,FALSE,,,\s*[*]*\s*$,,,,
-UBS-EN23,,,,TRUE,FALSE,,,,,,,
-ANIMA_SICAV-EN24,,,,TRUE,FALSE,,,\(in .+\)|\*,,,,"(([0-9]+,)?[0-9]+,?[0-9]+\.[0-9]{2}) "
-KAIROS-EN23,,,,,FALSE,,,\s*\(.*\)|\*,,,,"(([0-9]+,)?[0-9]+,?[0-9]+\.[0-9]{2}) "
-FINECO-EN23@LUX,,,,TRUE,,,,,1,down,,
-FINECO-EN23@IR,,,,,,,,\(continued\),,,,
-MEDIOLANUM-IT24.A,,0.4,0.4,,,,PERC_NET_ASSETS,,,,,
-AMUNDI-EN24,,,,,,,MARKET_VALUE,,1 | 5,down,,
-ANIMA-EN23,,,,,,,MARKET_VALUE,,,,,
-MEDIOLANUM-EN24,,,,,,,PERC_NET_ASSETS,,,,,
-FIDEURAM-EN23,,,,,,,,,2,down,,
-ANIMA_SGR-IT24,,,,,,,,"^.*di Gestione del Risparmio.*?\s{3,}",,,,
+ID,Column tolerance,Row tolerance,Quantity cast,Amount cast,Dash as zero,Remove from fund,Collapse columns,Collapse,Quantity in name,Company columns,Warn outside company columns
+AMUNDI-IT24(investments)/0,,,float,float,,,,,,0 | 1,FALSE
+EURIZON-EN21,,,,float,PERC_NET_ASSETS,,,,,0,FALSE
+EURIZON-EN23,,,float,float,,,,,,1,FALSE
+ASTERIA-EN24/0,,,,,,,0,up,,0,FALSE
+DANSKEINVEST-EN24,,,,,MARKET_VALUE | PERC_NET_ASSETS,\s*[*]*\s*$,0,up,,0,FALSE
+CARNE-EN23,,,float,float,,\s*[*]*\s*$,,,,1,FALSE
+UBS-EN23,,,float,float,,,,,,1,FALSE
+ANIMA_SICAV-EN24,,,float,float,,\(in .+\)|\*,,,"(([0-9]+,)?[0-9]+,?[0-9]+\.[0-9]{2}) ",0,FALSE
+KAIROS-EN23,,,,float,,\s*\(.*\)|\*,,,"(([0-9]+,)?[0-9]+,?[0-9]+\.[0-9]{2}) ",0 | 4,FALSE
+FINECO-EN23@LUX,,,float,,,,1,,,1,FALSE
+FINECO-EN23@IR,,,,,,\(continued\),,,,1,FALSE
+MEDIOLANUM-IT24.A,0.4,0.4,,,PERC_NET_ASSETS,,,,,0,FALSE
+AMUNDI-EN24,,,,,MARKET_VALUE,,1 | 5,,,1 | 5,FALSE
+ANIMA-EN23,,,,,MARKET_VALUE,,,,,1 | 2,FALSE
+MEDIOLANUM-EN24,,,,,PERC_NET_ASSETS,,,,,0,FALSE
+FIDEURAM-EN23,,,,,,,2,,,3,FALSE
+ANIMA_SGR-IT24,,,,,,"^.*di Gestione del Risparmio.*?\s{3,}",,,,0,FALSE
+ARCA-IT24,,,,,,,,,,0,FALSE
+ASTERIA-EN23,,,,,,,,,,0,FALSE
+EURIZON-IT24,,,,,,,,,,0,FALSE
+MEDIOLANUM-ES24.A,,,,,,,,,,0,FALSE
+MEDIOLANUM-ES24.B,,,,,,,,,,0,FALSE
+MEDIOLANUM-IT24.B,,,,,,,,,,0,FALSE
+FIDEURAM-IT24,,,,,,,,,,0,FALSE
+MEDIOLANUM-EN23,,,,,,,,,,0,FALSE

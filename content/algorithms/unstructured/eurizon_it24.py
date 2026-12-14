@@ -10,6 +10,7 @@ from freeports.utils.pdf_extract import (
     PdfLineSelection,
     pdflines_from_pagedict,
     get_groups,
+    Collapse,
     get_table_coordinates,
     TablePosAlgorithm,
 )
@@ -80,7 +81,7 @@ regex_rename = re.compile(r'"(.+)" fino al ([0-9]+ [a-z]+ [0-9]+)')
 # single date.  The fund names come quoted, one for "il fondo" and a list for "i fondi", whose
 # items are separated by a comma, by "e" or by "ed" -- often all three in the same list.
 regex_merge = re.compile(
-    r'([0-9]+ [a-zàèéìòù]+ [0-9]+) ha incorporato il? [Ff]ond[oi] '
+    r"([0-9]+ [a-zàèéìòù]+ [0-9]+) ha incorporato il? [Ff]ond[oi] "
     r'("[^"]*"(?:(?:,| ed?) "[^"]*")*)'
 )
 
@@ -103,25 +104,27 @@ def text_filter_change_name(pdf_blks, filter_data):
     if current_name not in funds:
         return []
 
-    rename = regex_rename.match(
-        m.group(2).replace(" ed", ",").split(", ")[-1].strip()
-    )
+    rename = regex_rename.match(m.group(2).replace(" ed", ",").split(", ")[-1].strip())
     merges_text = text.partition("Il Fondo è operativo a partire dal")[2]
 
     # A renaming written in some other shape costs the renaming alone.  The incorporations below
     # are independent facts that happen to share the paragraph, and dropping them along with it
     # would lose more than it protects.
-    res = [
-        TextBlock(
-            TypeChangeName.RENAMING.name,
-            {
-                "old_name": rename.group(1),
-                "current_name": current_name.name,
-                "date": rename.group(2),
-            },
-            pdf_blks[0],
-        )
-    ] if rename else []
+    res = (
+        [
+            TextBlock(
+                TypeChangeName.RENAMING.name,
+                {
+                    "old_name": rename.group(1),
+                    "current_name": current_name.name,
+                    "date": rename.group(2),
+                },
+                pdf_blks[0],
+            )
+        ]
+        if rename
+        else []
+    )
     for mrg in regex_merge.finditer(merges_text):
         date_merge = mrg.group(1)
         tmp = mrg.group(2).split('"')
@@ -199,7 +202,7 @@ def esg_indicators_pdf_extract(page):
             | TablePosAlgorithm.BIG_CELL_RULE,
             col_tolerance=0.0,
             row_tolerance=0.0,
-            collapse=True,
+            collapse=Collapse(),
         )
     )
 

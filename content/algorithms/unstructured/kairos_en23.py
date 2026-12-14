@@ -2,19 +2,18 @@
 
 import re
 
-from freeports.standard_funcs.text_filter import (
-    TextFilterInvestmentsStandard
-)
+from freeports.standard_funcs.text_filter import TextFilterInvestmentsStandard
 from freeports.interfaces.text_blks import OneTextBlockType
 from freeports.interfaces.pdf_blks import OnePdfBlockType
 from freeports.utils.deserialize import to_int_en_month
 from freeports.utils.pdf_extract import (
     PdfLineSelection,
     pdflines_from_pagedict,
+    Collapse,
     get_table_coordinates,
     TablePosAlgorithm,
 )
-from freeports.utils.text_filter import MatchFund,investment_fund_filter_data
+from freeports.utils.text_filter import MatchFund, investment_fund_filter_data
 from freeports.core import Pipeline
 from freeports.core import TextBlock, PdfBlock
 from freeports.output import (
@@ -32,15 +31,19 @@ market_value_regex = re.compile(r"(([0-9]+,)?[0-9]+,?[0-9]+\.[0-9]{2}) ")
 #: (`Kairos International Sicav - Bond (2023: 4.21%)`) e, su alcune pagine, un asterisco: niente
 #: dei due fa parte del nome. Ripulirlo nei **due** posti in cui finisce -- il blocco del fondo e
 #: la chiave `fund` dei metadati di ogni titolo -- lo fa il tubo del motore da quando `C28` gli ha
-#: dato `remove_from_fund_regexes`: era un pezzo condiviso del repo, ed e' una parametrizzazione.
+#: dato `remove_from_fund`: era un pezzo condiviso del repo, ed e' una parametrizzazione.
 FUND_NAME_CUTS = (r"\s*\(.*\)", r"\*")
 
 cleaned_std = TextFilterInvestmentsStandard(
-    nominal_quantity_pos=0,
-    perc_net_assets_pos=3,
-    acquisition_currency_pos=1,
-    market_value_pos=2,
-    remove_from_fund_regexes=FUND_NAME_CUTS,
+    quantity=0,
+    perc_net_assets=3,
+    acquisition_currency=1,
+    market_value=2,
+    remove_from_fund=FUND_NAME_CUTS,
+    # Le colonne in cui stanno i nomi, su tutte le pagine del documento di test: le altre non si guardano.
+    company_columns=[0, 4],
+    # Verificate su tutte le pagine: nessun nome cade fuori, quindi non si guarda fuori.
+    warn_outside_company_columns=False,
 )
 
 
@@ -149,7 +152,6 @@ def deserialize_merges(txt_blk):
     )
 
 
-
 def esg_indicators_pdf_extact_art8(page):
     lines = pdflines_from_pagedict(page)
     r = PdfLineSelection.text("RATING").select(lines)
@@ -169,7 +171,7 @@ def esg_indicators_pdf_extact_art8(page):
             | TablePosAlgorithm.BIG_CELL_RULE,
             col_tolerance=-0.2,
             row_tolerance=-0.2,
-            collapse=True,
+            collapse=Collapse(),
         )
     )
     # nrows=max(rows)+1
@@ -187,7 +189,9 @@ def esg_indicators_pdf_extact_art8(page):
         ).strip()
 
         res.append((key, value))
-    return [PdfBlock(OnePdfBlockType.RELEVANT_BLOCK.name, {k: v for k, v in res}, f[0].text)]
+    return [
+        PdfBlock(OnePdfBlockType.RELEVANT_BLOCK.name, {k: v for k, v in res}, f[0].text)
+    ]
 
 
 @investment_fund_filter_data

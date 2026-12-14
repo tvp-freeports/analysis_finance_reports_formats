@@ -1,9 +1,8 @@
-
 from freeports.utils.pdf_extract import (
     PdfLineSelection,
     pdflines_from_pagedict,
 )
-from freeports.core import PdfBlock,TextBlock,Promise
+from freeports.core import PdfBlock, TextBlock, Promise
 from freeports.interfaces.pdf_blks import OnePdfBlockType
 from freeports.interfaces.text_blks import OneTextBlockType
 from freeports.utils.text_filter import (
@@ -11,6 +10,7 @@ from freeports.utils.text_filter import (
 )
 from freeports.utils.text_filter import MatchFund
 from freeports.utils.pdf_extract import (
+    Collapse,
     get_table_coordinates,
     TablePosAlgorithm,
 )
@@ -19,14 +19,17 @@ from freeports.output import (
 )
 
 
-
 def get_page(lines):
     return int(
         sorted(
-            (PdfLineSelection.area(0.0, 780.0, 150, 1e6) | PdfLineSelection.area(450, 780.0, 1e6, 1e6)).select(lines),
-            key=lambda l: l.bbox[1]
+            (
+                PdfLineSelection.area(0.0, 780.0, 150, 1e6)
+                | PdfLineSelection.area(450, 780.0, 1e6, 1e6)
+            ).select(lines),
+            key=lambda l: l.bbox[1],
         )[-1].text
     )
+
 
 # def pdf_extract_sfdr_page_(page):
 #     lines=pdflines_from_pagedict(page)
@@ -53,7 +56,7 @@ def pdf_extract(page):
             algorithm_flags=TablePosAlgorithm.USE_RULER_AREA,
             col_tolerance=0,
             row_tolerance=0,
-            collapse=True,
+            collapse=Collapse(),
         )
     )
     ex_cols = sorted(set(cols))
@@ -78,7 +81,9 @@ def pdf_extract(page):
         )
         m[key] = value
     return [
-        PdfBlock(OnePdfBlockType.RELEVANT_BLOCK.name, {"page": page, "indicators": m}, "")
+        PdfBlock(
+            OnePdfBlockType.RELEVANT_BLOCK.name, {"page": page, "indicators": m}, ""
+        )
     ]
 
 

@@ -60,7 +60,11 @@ from freeports.core import PdfBlock, Pipeline
 from freeports.interfaces.pdf_blks import OnePdfBlockType
 from freeports.core import TextBlock
 from freeports.interfaces.text_blks import OneTextBlockType
-from freeports.utils.pdf_extract import PdfLineSelection, get_groups, pdflines_from_pagedict
+from freeports.utils.pdf_extract import (
+    PdfLineSelection,
+    get_groups,
+    pdflines_from_pagedict,
+)
 from freeports.utils.text_filter import MatchFund, investment_fund_filter_data
 
 # La sezione è tutta la nota: si apre sull'intestazione in grassetto e si chiude sulla prossima
@@ -143,9 +147,8 @@ def pdf_extract_inv_managers_end(page):
 # **e'** la dichiarazione (`read: named`), e il residuo va a tutti quanti con l'avviso che `R21`
 # impone. Le due pagine si trattano allo stesso modo e **non** si passano il conto — qui il residuo
 # non e' cio' che resta da dividere, e' l'intero insieme dei comparti, e darne una metà a ciascuna
-# pagina scriverebbe una divisione che il documento non fa — e per questo nessuna delle due dichiara
-# `already_assigned`.
-
+# pagina scriverebbe una divisione che il documento non fa — e per questo sono tutt'e due
+# `inv_managers`, e nessuna `inv_managers_closing`.
 
 
 # ----------------------------------------------------------------------------------------------
@@ -352,7 +355,9 @@ def pdf_extract_esg_fund(page):
                 name = prefix.sub("", name).strip()
             if name:
                 blocks.append(
-                    PdfBlock(OnePdfBlockType.RELEVANT_BLOCK.name, {"page": number}, name)
+                    PdfBlock(
+                        OnePdfBlockType.RELEVANT_BLOCK.name, {"page": number}, name
+                    )
                 )
     return blocks
 
@@ -366,13 +371,15 @@ def text_filter_esg_fund(pdf_blks, investment_funds):
     name = str(block.content).strip()
     if not name or MatchFund(name=name) not in investment_funds:
         return []
-    return [TextBlock.from_content(OneTextBlockType.RELEVANT_BLOCK.name, block.metadata, name)]
+    return [
+        TextBlock.from_content(
+            OneTextBlockType.RELEVANT_BLOCK.name, block.metadata, name
+        )
+    ]
 
 
 pipelines = {
-    "esg_fund": Pipeline(
-        pdf_extract_esg_fund, text_filter_esg_fund, esg_carry.deposit
-    ),
+    "esg_fund": Pipeline(pdf_extract_esg_fund, text_filter_esg_fund, esg_carry.deposit),
     "esg_indicators": Pipeline(pdf_extract_esg),
     "inv_managers_begin": Pipeline(pdf_extract=pdf_extract_inv_managers_begin),
     "inv_managers_end": Pipeline(

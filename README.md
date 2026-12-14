@@ -221,8 +221,8 @@ the code somebody fixes.
 | --- | ---: | ---: | --- |
 | `tests.formats.integration` | 79.5 % | 86.0 % | below |
 | `tests.formats.single_page` | 100.0 % | 100.0 % | pass |
-| `docs.python` | 45.9 % | 18.0 % | pass |
-| `lint.python` | 9.940 | 9.600 | pass |
+| `docs.python` | 44.0 % | 18.0 % | pass |
+| `lint.python` | 9.939 | 9.600 | pass |
 | `grants.coverage` | 57.9 % | 100.0 % | stale |
 | `grants.keys_online` | 100.0 % | 100.0 % | stale |
 

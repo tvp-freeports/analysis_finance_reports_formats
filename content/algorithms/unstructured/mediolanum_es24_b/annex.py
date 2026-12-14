@@ -17,7 +17,7 @@ giorno in cui un rapporto arriva. Due cose lo distinguono dalle pagine SFDR degl
   blocco per riga senza riunirle: il tubo se lo scrive il formato, come su FINECO-EN23@IR;
 - il fondo **non lo dichiara l'annesso**: lo dichiara la copertina del documento principale, e qui
   il nome del prodotto serve soltanto a verificare che i due parlino dello stesso comparto
-  (`sfdr.only_declared_funds`). Finché era un formato a sé l'annesso dichiarava il fondo da solo,
+  (`funds_from="declared"`). Finché era un formato a sé l'annesso dichiarava il fondo da solo,
   e non poteva fare altrimenti: nessun'altra pagina del suo job lo nominava.
 """
 
