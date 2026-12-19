@@ -1229,18 +1229,26 @@ data:
         sha256: e9b1831dac9c110527cd8b977d6273ad657f09c042e1f21c117409b14d748e45
       - path: tests/formats/MEDIOLANUM-IT24.B/pages/sfdr_classification/filter_data.json
         sha256: 84e6a745a3374c451543cfc22409bdaf5a150d294fcc335aaa476eaab84da2f1
+      - path: tests/formats/ARCA-IT24/1/pages/manco/2-pdf_blks.json
+        sha256: 9e71e5bb49738d8c237b639062067acdacd37ffc8b97bc0c8155f5be49ff0441
+      - path: tests/formats/ARCA-IT24/1/pages/manco/2-results.json
+        sha256: 07a5285d318a6bea44db6e6389916618cea111ef27d82ac6dc7883b56270481c
+      - path: tests/formats/ARCA-IT24/1/pages/manco/2-txt_blks.json
+        sha256: 83b5512c509d1aa4c4f63c7a5fb5f9d21ebc2a2dd1869df48c1e15261cc2ff2e
+      - path: tests/formats/ARCA-IT24/1/pages/manco/filter_data.json
+        sha256: 11bb87d0b82d241e67183fe834986d4ca93e411e9c06461abc41e1c7d851e9d2
 sign: |-
   -----BEGIN PGP SIGNATURE-----
 
-  iQGzBAABCgAdFiEECeUG3YZaZKNkufVWEP9oNtnjUgkFAmsgIzkACgkQEP9oNtnj
-  UglJ/gwAuhkDqDoylvirnvwiUOeQMFzT2LEw0OYqHzbPYkU2CJ5pvNnVhy7IFuGH
-  wDDc0JSzxAVYIeC3qZo78n0dS5VyIgeJMaxV9ZK52WkwOmI/Op+VH9OXi3AuANSr
-  pi7x5oG+hsG+qGxUT8mbttuCEKuJD1AY5j0jxEpCqokpZ7qO+xCqEHTxeftM/4RH
-  iIVpd7c9iVs5ppVctRvVwTDIAykPhcG/iaKrK7iE2g56VG6E2nDlPqc/5qGwkb0d
-  MjZm2ccA1FEJmgJle2vuI9OxS4gpUffhYZ1VHv0U8fpFFN1hcnueIDi7MmQUc/nE
-  ORg/0dfV0+irXRaFCbctrW3XWIQs7CQVjJgp/eVBRV5b/oeawsNcz8tdLdTG9iDE
-  Mua18qU7h0PRCXS5qFqaMSvIWoWKASFM0F3aypAWLWte6LsuHSiDcbAYBleB+gaS
-  zSGHkFC6hXJVOm4C97XRTP1Me45l4IceqbDyrfi2XYf/nZoIpJbfv039terqi9LB
-  P2VeA/5e
-  =XsDg
+  iQGzBAABCgAdFiEECeUG3YZaZKNkufVWEP9oNtnjUgkFAmsmyq0ACgkQEP9oNtnj
+  Ugl/Jwv+I53XKFYK6J0uHKjaeCCvlQD+u9BuoDCvfdUaweMJWNf3EL2e7SooucCh
+  xX8CXnmFlK66BnYUkyrjhUfkWK0nUNA9Od0CxPCB1+bbomO0lGH/U7i3ZZf5KDAn
+  FKy7H7iaMXHPsHyofOS24jWbNGUHUlESrAvVjadYGo4BUtZl01R4eIru3ANxY8P1
+  lkpTXnM4Ffvp27s9kClf1J1TAmENQytzsUBg3WQFTDXzpKkhBWejkn540mRVoWNZ
+  50YE7mQE23CA9O1RfKDPG0IrBwjzSt9psAKHJix20tIML8sdq6yLSlXE5qVGzxBI
+  omhdh6Pv+RL7LTY5iZq+cwwFFJ4hS/7O3YKp6xyeHbcTHViv2EutFV7pxwT+rAQo
+  eamHAPECqrg/ChAxymzY1X7ZyWGItbQ2iEX9kYNsLxTNUndeGr0RptRfxsBw31mI
+  2Q/jJ37uBJ2JGmZgYyzlNbNpz9fkfPkOryoLnaf5ZANAtrt2EN1KMlHivvLq6T/X
+  v7kxV9ER
+  =jiTa
   -----END PGP SIGNATURE-----
